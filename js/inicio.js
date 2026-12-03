@@ -1,0 +1,14 @@
+// Pantalla de bienvenida
+const splash=document.getElementById("splash"), boton=document.getElementById("continuar");
+const visto=()=>{try{return sessionStorage.getItem("visto")}catch(e){return null}};
+if(visto()) splash.remove();
+else setTimeout(()=>{document.getElementById("cargando").remove();boton.classList.remove("d-none")},1500);
+boton.addEventListener("click",()=>{try{sessionStorage.setItem("visto","1")}catch(e){}splash.classList.add("fuera");setTimeout(()=>splash.remove(),600)});
+
+// Esqueleto girando en la portada
+try{
+  const v=new Visor3D(document.getElementById("mini"),Modelo.partes);
+  const ids=new Set(Modelo.partes.filter(p=>p.tipo!=="musculo").map(p=>p.id));
+  v.estado.visibles=ids;v.encuadrar(ids);
+  const girar=()=>{v.ry+=.006;v.dibujar();requestAnimationFrame(girar)};girar();
+}catch(e){document.querySelector(".vitrina").textContent=e.message}

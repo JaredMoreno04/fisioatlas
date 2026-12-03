@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 420" font-family="sans-serif" font-size="13">
+<rect width="400" height="420" rx="16" fill="#fff6fa"/>
+<path d="M115 0H195V105Q235 120 235 160Q155 195 75 160Q75 120 115 105Z" fill="#f1e3c6"/>
+<path d="M115 420H195V295Q235 285 235 245Q155 220 75 245Q75 285 115 295Z" fill="#f1e3c6"/>
+<path d="M75 135C30 175 30 230 75 270" stroke="#c76b8f" stroke-width="11" fill="none"/><path d="M235 135C280 175 280 230 235 270" stroke="#c76b8f" stroke-width="11" fill="none"/>
+<path d="M82 147C45 180 45 225 82 258Q155 232 228 258C265 225 265 180 228 147Q155 205 82 147Z" fill="#ffe08a" stroke="#9b72cf" stroke-width="4"/>
+<path d="M75 160Q155 195 235 160M75 245Q155 220 235 245" stroke="#6ec3ea" stroke-width="9" fill="none"/>
+<path d="M68 85C5 150 5 260 68 325" stroke="#8a8a99" stroke-width="7" fill="none"/>
+<g stroke="#553" fill="none"><path d="M210 170L285 90M261 185L285 140M244 215L285 195M190 215L285 255M200 236L285 305M30 270L60 370H90"/></g>
+<g fill="#3d2b3d"><text x="288" y="90">Cartílago</text><text x="288" y="106">articular</text><text x="288" y="140">Cápsula</text><text x="288" y="195">Membrana</text><text x="288" y="211">sinovial</text><text x="288" y="255">Líquido sinovial</text><text x="288" y="305">Cartílago</text><text x="95" y="374">Ligamento</text><text x="130" y="40">Hueso</text><text x="130" y="390">Hueso</text></g>
+</svg>

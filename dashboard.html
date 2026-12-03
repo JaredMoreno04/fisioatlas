@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard | FisioAtlas 3D</title>
+  <link rel="icon" href="img/logo.svg">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body class="">
+<nav class="navbar navbar-expand-md navbar-dark barra sticky-top">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="index.html"><img src="img/logo.svg" alt="" width="34" height="34"> FisioAtlas 3D</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-label="Menú"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="menu"><ul class="navbar-nav ms-auto"><li class="nav-item"><a class="nav-link" href="index.html">Inicio</a></li><li class="nav-item"><a class="nav-link active" href="dashboard.html">Dashboard</a></li><li class="nav-item"><a class="nav-link" href="atlas.html">Atlas 3D</a></li></ul></div>
+  </div>
+</nav>
+
+<main class="container py-4">
+  <h1 class="fw-bold">Dashboard de información</h1>
+  <nav class="indice">
+    <a href="#esqueleto">Funciones</a><a href="#hueso">Hueso largo</a><a href="#reparos">Reparos óseos</a><a href="#articulaciones">Articulaciones</a><a href="#ejercicios">Movimientos y ejercicios</a><a href="#contraccion">Contracción</a><a href="#relacion">Estructura y función</a>
+  </nav>
+  <div class="row g-3 my-2" id="cifras"></div>
+
+  <section id="esqueleto"><h2>1. Funciones del sistema esquelético</h2><div class="row g-3" id="funciones"></div></section>
+
+  <section id="hueso"><h2>2. Partes de un hueso largo</h2>
+    <p>Toca un número de la imagen o un nombre de la lista.</p>
+    <div class="row g-4">
+      <div class="col-lg-5"><div class="tarjeta lienzo-img" id="svgHueso"></div></div>
+      <div class="col-lg-7"><div class="list-group" id="listaHueso"></div></div>
+    </div>
+  </section>
+
+  <section id="reparos"><h2>3. Reparos óseos</h2>
+    <input class="form-control mb-3" id="buscarReparo" placeholder="Buscar hueso o reparo (ej. acromion)">
+    <div class="table-responsive tarjeta"><table class="table table-hover align-middle mb-0"><thead><tr><th>Hueso</th><th>Reparos óseos</th><th></th></tr></thead><tbody id="tablaReparos"></tbody></table></div>
+  </section>
+
+  <section id="articulaciones"><h2>4. Componentes de una articulación sinovial</h2>
+    <div class="row g-4">
+      <div class="col-lg-5"><div class="tarjeta lienzo-img"><img src="img/articulacion.svg" alt="Esquema de una articulación sinovial" class="img-fluid"></div></div>
+      <div class="col-lg-7"><div class="row g-2" id="componentes"></div></div>
+    </div>
+  </section>
+
+  <section id="ejercicios"><h2>5. Movimientos, músculos y ejercicios por región</h2>
+    <ul class="nav nav-pills mb-3" id="pestanas"></ul>
+    <div class="table-responsive tarjeta"><table class="table align-middle mb-0"><thead><tr><th>Movimiento</th><th>Músculo principal</th><th>Acción</th><th>Ejercicio de fortalecimiento</th></tr></thead><tbody id="tablaMov"></tbody></table></div>
+    <p class="small mt-2">Dosis orientativas para personas sanas. En pacientes, la carga se ajusta con valoración profesional y sin dolor.</p>
+  </section>
+
+  <section id="contraccion"><h2>6. Pasos de la contracción muscular</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="tarjeta lienzo-img" id="sarcomero"></div>
+        <div class="tarjeta mt-3"><span class="etiqueta" id="numPaso"></span><h3 id="tituloPaso" class="mt-2"></h3><p id="textoPaso"></p>
+          <button class="btn btn-outline-light" id="antes">← Anterior</button>
+          <button class="btn btn-acento" id="despues">Siguiente →</button>
+          <button class="btn btn-outline-light" id="auto">▶ Animar</button>
+        </div>
+      </div>
+      <div class="col-lg-6"><ol class="list-group list-group-numbered" id="listaPasos"></ol></div>
+    </div>
+  </section>
+
+  <section id="relacion"><h2>7. Relación estructura – función – movimiento</h2>
+    <div class="table-responsive tarjeta"><table class="table mb-0"><thead><tr><th>Estructura</th><th>Función</th><th>Movimiento</th></tr></thead><tbody>
+      <tr><td>Articulación glenohumeral: cavidad glenoidea poco profunda</td><td>Prioriza movilidad sobre estabilidad</td><td>Movimiento en los tres planos</td></tr>
+      <tr><td>Acetábulo profundo y cabeza femoral</td><td>Estabilidad para soportar peso</td><td>Marcha y bipedestación</td></tr>
+      <tr><td>Rótula (sesamoideo)</td><td>Aumenta el brazo de palanca</td><td>Extensión de rodilla más eficiente</td></tr>
+      <tr><td>Olécranon del cúbito</td><td>Inserción del tríceps; tope en la fosa olecraniana</td><td>Extensión de codo</td></tr>
+      <tr><td>Cuerpos lumbares grandes</td><td>Soportan carga</td><td>Flexoextensión del tronco</td></tr>
+    </tbody></table></div>
+    <p class="small mt-3">Bibliografía sugerida para contrastar: Tortora y Derrickson, <i>Principios de anatomía y fisiología</i>; Drake et al., <i>Gray. Anatomía para estudiantes</i>.</p>
+  </section>
+</main>
+<button id="reloj" class="btn btn-acento" title="Cronómetro de exposición">⏱ 0:00</button>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/datos.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>
