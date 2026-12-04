@@ -75,3 +75,20 @@ footer{opacity:.7}
 h1,h2,h3,h4,h5,h6{color:inherit}
 .tope button{white-space:nowrap}
 @media(max-width:500px){.tope strong{visibility:hidden}.tope{gap:.3rem}}
+
+/* ===== Versión 2 ===== */
+#visor{background:radial-gradient(ellipse at 50% 38%,#3b3b46 0,var(--fondo) 68%)}
+body[data-fondo=rosa] #visor{background:radial-gradient(ellipse at 50% 38%,#8d6a7e 0,var(--fondo) 75%)}
+#modelos{max-width:900px;margin:auto}
+.modelo img{background:radial-gradient(circle,#3b3b46,#141417 75%)}
+#carga{text-align:center;padding:3rem;color:var(--rosa);font-size:1.2rem}
+#lineas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#lineas line{stroke:#ff8fbd;stroke-width:1.3;opacity:.8}#lineas circle{fill:#ff8fbd;stroke:#fff;stroke-width:1.5}
+#etiquetas button{position:absolute;z-index:3;background:#1b1b20ee;color:#fff;border:1px solid #ff8fbd;border-radius:10px;padding:.2rem .6rem;font-size:.82rem;line-height:1.2;max-width:190px;text-align:left}
+#etiquetas button.on{background:#ff8fbd;color:#24141f}
+.zoom{position:absolute;right:.8rem;bottom:15.5rem;display:flex;flex-direction:column;background:var(--caja);border-radius:12px;z-index:4}
+.zoom button{width:42px;height:42px;background:none;border:0;color:var(--texto);font-size:1.15rem}
+.capas.apagado{opacity:.4}
+#panel{z-index:6}
+@media(max-width:700px){#etiquetas button{font-size:.68rem;max-width:105px;padding:.15rem .35rem}}
+@media(max-width:700px){.zoom{flex-direction:row;left:.8rem;right:auto}}

@@ -6,9 +6,9 @@ else setTimeout(()=>{document.getElementById("cargando").remove();boton.classLis
 boton.addEventListener("click",()=>{try{sessionStorage.setItem("visto","1")}catch(e){}splash.classList.add("fuera");setTimeout(()=>splash.remove(),600)});
 
 // Esqueleto girando en la portada
-try{
-  const v=new Visor3D(document.getElementById("mini"),Modelo.partes);
-  const ids=new Set(Modelo.partes.filter(p=>p.tipo!=="musculo").map(p=>p.id));
+setTimeout(()=>{try{
+  const v=new Visor3D(document.getElementById("mini"),cuerpo().partes);
+  const ids=new Set(cuerpo().partes.filter(p=>p.tipo!=="musculo").map(p=>p.id));
   v.estado.visibles=ids;v.encuadrar(ids);
-  const girar=()=>{v.ry+=.006;v.dibujar();requestAnimationFrame(girar)};girar();
-}catch(e){document.querySelector(".vitrina").textContent=e.message}
+  const girar=()=>{v.girar(0,.006);v.dibujar();requestAnimationFrame(girar)};girar();
+}catch(e){document.querySelector(".vitrina").textContent=e.message}},80);

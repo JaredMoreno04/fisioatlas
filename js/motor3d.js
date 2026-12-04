@@ -1,122 +1,151 @@
-/* ===== MOTOR 3D con WebGL puro (no necesita librerías) ===== */
+/* ===== MOTOR 3D con WebGL puro: perspectiva, giro libre y zoom animado ===== */
 class Visor3D {
-  constructor(canvas, partes){
+  constructor(canvas,partes){
     this.canvas=canvas;
     const gl=this.gl=canvas.getContext("webgl",{antialias:true,alpha:true,preserveDrawingBuffer:true});
-    if(!gl) throw new Error("Este navegador no soporta WebGL");
+    if(!gl||!gl.getExtension("OES_element_index_uint"))throw new Error("Este navegador no soporta WebGL");
     const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);
       if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
-    const pr=this.pr=gl.createProgram();
-    gl.attachShader(pr,sh(gl.VERTEX_SHADER,`attribute vec3 p,n;uniform mat4 mvp;uniform mat3 rot;varying vec3 vn,vo,vp;
-      void main(){vn=rot*n;vo=n;vp=p;gl_Position=mvp*vec4(p,1.);}`));
-    gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision mediump float;varying vec3 vn,vo,vp;uniform vec3 color;uniform float alfa,plano,fibra,lampara;
+    const pr=gl.createProgram();
+    gl.attachShader(pr,sh(gl.VERTEX_SHADER,`attribute vec3 p,n;attribute vec2 e;uniform mat3 rot;uniform vec3 centro;uniform vec2 esc,mover;uniform float dist;
+      varying vec3 vn,vp;varying vec2 ve;
+      void main(){vec3 q=rot*(p-centro);vn=rot*n;vp=p;ve=e;float w=1.-q.z/dist;
+      gl_Position=vec4(q.xy*esc+mover*w,-q.z/700.*w,w);}`));
+    gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision highp float;varying vec3 vn,vp;varying vec2 ve;uniform vec3 color;uniform float alfa,plano,tipo,lampara,sel;
+      float h(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+      float ruido(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+        return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),
+                   mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
       void main(){if(plano>.5){gl_FragColor=vec4(color,1.);return;}
-      vec3 n=normalize(vn);if(!gl_FrontFacing)n=-n;
-      vec3 L=normalize(mix(normalize(vo*0.+vec3(-.6,.7,.4)),vec3(.15,.25,1.),lampara));
-      float d=max(dot(n,L),0.);float borde=pow(1.-abs(n.z),2.);
-      vec3 c=color*(.30+.72*d);
-      c*=1.+fibra*.13*sin(vp.x*9.+vp.z*9.+sin(vp.y*.3)*2.);
-      c*=.95+.05*sin(vp.x*3.1)*sin(vp.y*2.7)*sin(vp.z*3.7);
-      c+=pow(max(dot(reflect(-L,n),vec3(0,0,1)),0.),18.)*.16;
-      c-=borde*.12;gl_FragColor=vec4(c,alfa);}`));
+        vec3 n=normalize(vn);vec3 c=color;float ao=1.,brillo=.12,pot=22.;
+        if(tipo>.5){ /* músculo: fibras y tendones */
+          float f=ve.x*6.2832+ruido(vp*1.3)*2.2;
+          float fib=sin(f)*.5+sin(f*2.7+vp.y*.4)*.3;
+          float ten=max(1.-smoothstep(.03,.2,ve.y),smoothstep(.8,.97,ve.y));
+          c*=.9+.2*fib+.16*(ruido(vp*vec3(3.,.5,3.))-.5);
+          if(sel<.5)c=mix(c,vec3(.86,.78,.70)*(.92+.14*fib),ten);
+          brillo=.2;pot=26.;
+        }else{ /* hueso: manchas, poros y sombra en hendiduras */
+          ao=ve.x;
+          float m=ruido(vp*.55)*.6+ruido(vp*1.7)*.4;
+          c=mix(c*vec3(.86,.78,.66),c*1.07,smoothstep(.2,.8,m));
+          c*=1.-(.2-.13*sel)*smoothstep(.68,.86,ruido(vp*5.5));
+          c*=.95+.1*ruido(vp*13.);
+          vec3 r=vec3(ruido(vp*4.),ruido(vp*4.+7.),ruido(vp*4.+13.))-.5;n=normalize(n+r*.22);
+          c=mix(c*vec3(.50,.38,.26),c,smoothstep(.25,.95,ao));
+        }
+        vec3 L=normalize(mix(vec3(-.65,.65,.4),vec3(-.25,.35,.9),lampara));
+        float d=max((dot(n,L)+.18)/1.18,0.),r2=max(dot(n,normalize(vec3(.8,-.1,.25))),0.);
+        vec3 luz=vec3(.25,.24,.27)*(.6+.4*n.y)+vec3(1.,.96,.9)*d*.82+vec3(.45,.52,.7)*r2*.22;
+        c*=luz*mix(.62,1.,ao);
+        c+=pow(max(dot(n,normalize(L+vec3(0,0,1))),0.),pot)*brillo*ao;
+        c+=vec3(.35,.4,.55)*pow(1.-abs(n.z),3.)*.2*ao;
+        gl_FragColor=vec4(c,alfa);}`));
     gl.linkProgram(pr);gl.useProgram(pr);
-    this.loc={p:gl.getAttribLocation(pr,"p"),n:gl.getAttribLocation(pr,"n")};
-    ["mvp","rot","color","alfa","plano","fibra","lampara"].forEach(u=>this.loc[u]=gl.getUniformLocation(pr,u));
+    this.loc={};["p","n","e"].forEach(a=>this.loc[a]=gl.getAttribLocation(pr,a));
+    ["rot","centro","esc","mover","dist","color","alfa","plano","tipo","lampara","sel"].forEach(u=>this.loc[u]=gl.getUniformLocation(pr,u));
     this.partes=partes.map(p=>this.crear(p));
-    this.rx=0;this.ry=0;this.zoom=1;this.centro=[0,85,0];this.radio=90;
-    this.estado={visibles:new Set(),sel:new Set(),transparente:false};
-    this.lampara=true;this.margen=1;this.subir=0;this.alTocar=()=>{};
-    this.eventos();
-    new ResizeObserver(()=>this.dibujar()).observe(canvas);
+    this.R=[1,0,0,0,1,0,0,0,1];this.zoom=1;this.centro=[0,86,0];this.radio=92;this.ancho=34;this.mx=0;this.my=0;
+    this.margen=1;this.subir=0;this.lampara=true;this.alfaTenue=.2;
+    this.estado={visibles:new Set(),sel:new Set(),transparente:false,apoyo:new Set()};
+    this.alTocar=()=>{};this.alDibujar=()=>{};
+    this.eventos();new ResizeObserver(()=>this.dibujar()).observe(canvas);
   }
   crear(p){
-    const gl=this.gl,{pos,idx}=p.geo,nor=pos.map(()=>[0,0,0]);
-    for(let i=0;i<idx.length;i+=3){
-      const [a,b,c]=[pos[idx[i]],pos[idx[i+1]],pos[idx[i+2]]];
-      const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
-      const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
-      for(let k=0;k<3;k++){const t=nor[idx[i+k]];t[0]+=n[0];t[1]+=n[1];t[2]+=n[2]}
-    }
-    // orientar las normales hacia afuera
-    let vol=0;
-    for(let i=0;i<idx.length;i+=3){const [a,b,c]=[pos[idx[i]],pos[idx[i+1]],pos[idx[i+2]]];
-      vol+=a[0]*(b[1]*c[2]-b[2]*c[1])-a[1]*(b[0]*c[2]-b[2]*c[0])+a[2]*(b[0]*c[1]-b[1]*c[0])}
-    const s=vol<0?-1:1;
-    const datos=[];pos.forEach((q,i)=>{const n=nor[i],l=(Math.hypot(...n)||1)*s;datos.push(...q,n[0]/l,n[1]/l,n[2]/l)});
-    // las mallas reflejadas necesitan invertir el orden de los triángulos
-    const orden=idx.slice();if(s<0)for(let i=0;i<orden.length;i+=3)[orden[i+1],orden[i+2]]=[orden[i+2],orden[i+1]];
-    const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(datos),gl.STATIC_DRAW);
-    const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(orden),gl.STATIC_DRAW);
-    return {...p,vb,ib,n:orden.length};
-  }
-  encuadrar(ids){
+    const gl=this.gl,g=p.geo,datos=new Float32Array(g.pos.length*8);
+    g.pos.forEach((q,i)=>datos.set([...q,...g.nor[i],...g.ext[i]],i*8));
+    const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,datos,gl.STATIC_DRAW);
+    const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(g.idx),gl.STATIC_DRAW);
     const min=[1e9,1e9,1e9],max=[-1e9,-1e9,-1e9];
-    this.partes.filter(p=>ids.has(p.id)).forEach(p=>p.geo.pos.forEach(q=>q.forEach((v,k)=>{min[k]=Math.min(min[k],v);max[k]=Math.max(max[k],v)})));
-    if(min[0]>max[0])return;
-    this.centro=min.map((v,k)=>(v+max[k])/2);
-    this.ancho=Math.max(max[0]-min[0],max[2]-min[2])/2+3;
-    this.radio=((max[1]-min[1])/2+3)*this.margen;this.ancho*=1.15;this.zoom=1;this.px=0;this.py=this.subir;this.dibujar();
+    for(const q of g.pos)for(let k=0;k<3;k++){if(q[k]<min[k])min[k]=q[k];if(q[k]>max[k])max[k]=q[k]}
+    return {...p,vb,ib,n:g.idx.length,min,max};
   }
-  matrices(){
-    const c=this.canvas,asp=c.width/c.height||1;
-    const cy=Math.cos(this.ry),sy=Math.sin(this.ry),cx=Math.cos(this.rx),sx=Math.sin(this.rx);
-    const r=[[cy,0,sy],[sx*sy,cx,-sx*cy],[-cx*sy,sx,cx*cy]];
-    const alto=Math.max(this.radio,(this.ancho||30)/asp)/this.zoom;
-    const e=[1/(alto*asp),1/alto,-1/600];
-    const t=r.map(f=>-(f[0]*this.centro[0]+f[1]*this.centro[1]+f[2]*this.centro[2]));
-    const d=[this.px||0,this.py||0,0];
-    const m=[];for(let col=0;col<3;col++)m.push(r[0][col]*e[0],r[1][col]*e[1],r[2][col]*e[2],0);
-    m.push(t[0]*e[0]+d[0],t[1]*e[1]+d[1],t[2]*e[2],1);
-    return {m:new Float32Array(m),r:new Float32Array([r[0][0],r[1][0],r[2][0],r[0][1],r[1][1],r[2][1],r[0][2],r[1][2],r[2][2]])};
+  limites(ids){
+    const l=this.partes.filter(p=>ids.has(p.id));if(!l.length)return null;
+    const min=[0,1,2].map(k=>Math.min(...l.map(p=>p.min[k]))),max=[0,1,2].map(k=>Math.max(...l.map(p=>p.max[k])));
+    return {centro:min.map((v,k)=>(v+max[k])/2),d:max.map((v,k)=>v-min[k])};
+  }
+  // vista completa
+  encuadrar(ids,animado=false){
+    const l=this.limites(ids);if(!l)return;
+    this.ir(l.centro,(l.d[1]/2+3)*this.margen,Math.max(l.d[0],l.d[2])/2*1.1+3,animado);
+  }
+  // acercamiento animado a una pieza; después se gira alrededor de ella
+  enfocar(ids){
+    const l=this.limites(ids);if(!l)return;
+    const r=Math.max(4.5,Math.hypot(...l.d)/2*1.15);
+    this.ir(l.centro,r*this.margen,r*.9,true);
+  }
+  ir(centro,radio,ancho,animado){
+    cancelAnimationFrame(this.anim);
+    const a={c:this.centro,r:this.radio,w:this.ancho,z:this.zoom,x:this.mx,y:this.my},t0=performance.now();
+    const paso=t=>{const u=animado?Math.min(1,(t-t0)/850):1,s=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,m=(x,y)=>x+(y-x)*s;
+      this.centro=a.c.map((v,k)=>m(v,centro[k]));this.radio=m(a.r,radio);this.ancho=m(a.w,ancho);this.zoom=m(a.z,1);this.mx=m(a.x,0);this.my=m(a.y,this.subir);
+      this.dibujar();if(u<1)this.anim=requestAnimationFrame(paso)};
+    animado?this.anim=requestAnimationFrame(paso):paso(t0);
+  }
+  // gira en cualquier dirección respecto a la pantalla (sin límites)
+  girar(ax,ay,az=0){
+    const rot=(i,j,a,M)=>{const c=Math.cos(a),s=Math.sin(a),N=M.slice();for(let k=0;k<3;k++){N[i*3+k]=c*M[i*3+k]-s*M[j*3+k];N[j*3+k]=s*M[i*3+k]+c*M[j*3+k]}return N};
+    let M=this.R;M=rot(2,0,ay,M);M=rot(1,2,ax,M);if(az)M=rot(0,1,az,M);this.R=M;
+  }
+  orientar(x,y){this.R=[1,0,0,0,1,0,0,0,1];this.girar(0,y);this.girar(x,0)}
+  camara(){
+    const c=this.canvas,asp=(c.clientWidth/c.clientHeight)||1,alto=Math.max(this.radio,this.ancho/asp)/this.zoom;
+    return {esc:[1/(alto*asp),1/alto],dist:Math.max(alto*5.5,40)};
+  }
+  proyectar(p){ // punto 3D -> píxeles
+    const R=this.R,d=p.map((v,k)=>v-this.centro[k]),q=[0,1,2].map(i=>R[i*3]*d[0]+R[i*3+1]*d[1]+R[i*3+2]*d[2]),{esc,dist}=this.camara(),w=1-q[2]/dist;
+    return {x:(q[0]*esc[0]/w+this.mx+1)/2*this.canvas.clientWidth,y:(1-q[1]*esc[1]/w-this.my)/2*this.canvas.clientHeight,z:q[2]};
   }
   dibujar(seleccion=false){
-    const gl=this.gl,c=this.canvas,dpr=Math.min(devicePixelRatio||1,2);
-    const w=Math.round(c.clientWidth*dpr),h=Math.round(c.clientHeight*dpr);
-    if(!w||!h)return;
-    if(c.width!==w||c.height!==h){c.width=w;c.height=h}
-    gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.depthMask(true);
-    const {m,r}=this.matrices(),L=this.loc;
-    gl.uniformMatrix4fv(L.mvp,false,m);gl.uniformMatrix3fv(L.rot,false,r);
+    const gl=this.gl,c=this.canvas,dpr=Math.min(devicePixelRatio||1,2),w=Math.round(c.clientWidth*dpr),h=Math.round(c.clientHeight*dpr);
+    if(!w||!h)return;if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+    gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
+    const L=this.loc,R=this.R,{esc,dist}=this.camara();
+    gl.uniformMatrix3fv(L.rot,false,new Float32Array([R[0],R[3],R[6],R[1],R[4],R[7],R[2],R[5],R[8]]));
+    gl.uniform3fv(L.centro,this.centro);gl.uniform2fv(L.esc,esc);gl.uniform2f(L.mover,this.mx,this.my);gl.uniform1f(L.dist,dist);
     gl.uniform1f(L.plano,seleccion?1:0);gl.uniform1f(L.lampara,this.lampara?1:0);
     const e=this.estado,vis=this.partes.filter(p=>e.visibles.has(p.id));
     const pintar=(p,alfa)=>{
       gl.bindBuffer(gl.ARRAY_BUFFER,p.vb);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,p.ib);
-      gl.enableVertexAttribArray(L.p);gl.vertexAttribPointer(L.p,3,gl.FLOAT,false,24,0);
-      gl.enableVertexAttribArray(L.n);gl.vertexAttribPointer(L.n,3,gl.FLOAT,false,24,12);
-      let col=p.color;
-      if(seleccion)col=[(p.id&255)/255,(p.id>>8)/255,0];
-      else if(e.sel.has(p.id))col=p.tipo==="musculo"?[1,.62,.25]:[1,.82,.40];
-      gl.uniform3fv(L.color,col);gl.uniform1f(L.alfa,alfa);gl.uniform1f(L.fibra,p.tipo==="musculo"?1:0);
-      gl.drawElements(gl.TRIANGLES,p.n,gl.UNSIGNED_SHORT,0);
+      [[L.p,3,0],[L.n,3,12],[L.e,2,24]].forEach(([a,n,o])=>{gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,n,gl.FLOAT,false,32,o)});
+      let col=p.color;const s=e.sel.has(p.id);
+      if(seleccion)col=[(p.id&255)/255,(p.id>>8)/255,0];else if(s)col=p.tipo==="musculo"?[.98,.55,.16]:[.98,.76,.30];
+      else if(e.apoyo.has(p.id))col=[col[0]*.78,col[1]*.78,col[2]*.78];
+      gl.uniform3fv(L.color,col);gl.uniform1f(L.alfa,alfa);gl.uniform1f(L.tipo,p.tipo==="musculo"?1:0);gl.uniform1f(L.sel,s?1:0);
+      gl.drawElements(gl.TRIANGLES,p.n,gl.UNSIGNED_INT,0);
     };
     const tenue=p=>!seleccion&&e.transparente&&!e.sel.has(p.id);
-    vis.filter(p=>!tenue(p)).forEach(p=>pintar(p,1));
+    vis.filter(p=>!tenue(p)&&!(seleccion&&e.apoyo.has(p.id))).forEach(p=>pintar(p,1));
     const t=vis.filter(tenue);
-    if(t.length){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);t.forEach(p=>pintar(p,.22));gl.depthMask(true)}
+    if(t.length){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);t.forEach(p=>pintar(p,this.alfaTenue));gl.depthMask(true)}
+    if(!seleccion)this.alDibujar();
   }
-  tocar(x,y){ // selección por color: cada pieza se pinta con su número
+  tocar(x,y){
     this.dibujar(true);
     const gl=this.gl,c=this.canvas,b=c.getBoundingClientRect(),px=new Uint8Array(4);
     gl.readPixels((x-b.left)/b.width*c.width,c.height-(y-b.top)/b.height*c.height,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);
-    this.dibujar();
-    return px[3]?px[0]+px[1]*256:0;
+    this.dibujar();return px[3]?px[0]+px[1]*256:0;
   }
   eventos(){
-    const c=this.canvas,dedos=new Map();let mov=0,dist=0;
-    c.addEventListener("pointerdown",e=>{c.setPointerCapture(e.pointerId);dedos.set(e.pointerId,[e.clientX,e.clientY]);if(dedos.size===1)mov=0;dist=0});
+    const c=this.canvas,dedos=new Map();let mov=0,previo=null;
+    const dos=()=>{const [p,q]=[...dedos.values()];return {d:Math.hypot(p[0]-q[0],p[1]-q[1]),a:Math.atan2(q[1]-p[1],q[0]-p[0]),x:(p[0]+q[0])/2,y:(p[1]+q[1])/2}};
+    const mover=(dx,dy)=>{this.mx+=dx*2/c.clientWidth;this.my-=dy*2/c.clientHeight};
+    c.addEventListener("pointerdown",e=>{c.setPointerCapture(e.pointerId);dedos.set(e.pointerId,[e.clientX,e.clientY]);if(dedos.size===1)mov=0;previo=null;cancelAnimationFrame(this.anim)});
     c.addEventListener("pointermove",e=>{
       const a=dedos.get(e.pointerId);if(!a)return;
       const dx=e.clientX-a[0],dy=e.clientY-a[1];dedos.set(e.pointerId,[e.clientX,e.clientY]);mov+=Math.abs(dx)+Math.abs(dy);
-      if(dedos.size===2){const [p,q]=[...dedos.values()],d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(dist)this.acercar(d/dist);dist=d;mov+=20}
-      else if(e.shiftKey||e.buttons===2){this.px=(this.px||0)+dx*2/c.clientWidth;this.py=(this.py||0)-dy*2/c.clientHeight}
-      else{this.ry+=dx*.01;this.rx=Math.max(-1.5,Math.min(1.5,this.rx+dy*.01))}
+      if(dedos.size===2){const n=dos();if(previo){this.acercar(n.d/previo.d);let g=n.a-previo.a;if(Math.abs(g)<1)this.girar(0,0,-g);mover(n.x-previo.x,n.y-previo.y)}previo=n;mov+=20}
+      else if(e.shiftKey||e.buttons===2)mover(dx,dy);
+      else this.girar(dy*.01,dx*.01);
       this.dibujar();
     });
-    const fin=e=>{if(dedos.delete(e.pointerId)&&e.type==="pointerup"&&mov<8&&!dedos.size)this.alTocar(this.tocar(e.clientX,e.clientY))};
+    const fin=e=>{previo=null;if(dedos.delete(e.pointerId)&&e.type==="pointerup"&&mov<8&&!dedos.size)this.alTocar(this.tocar(e.clientX,e.clientY))};
     c.addEventListener("pointerup",fin);c.addEventListener("pointercancel",fin);
-    c.addEventListener("wheel",e=>{e.preventDefault();this.acercar(e.deltaY<0?1.1:.9)},{passive:false});
+    c.addEventListener("wheel",e=>{e.preventDefault();this.acercar(e.deltaY<0?1.12:.89)},{passive:false});
     c.addEventListener("contextmenu",e=>e.preventDefault());
   }
-  acercar(f){this.zoom=Math.max(.5,Math.min(8,this.zoom*f));this.dibujar()}
+  acercar(f){const z=Math.max(.4,Math.min(10,this.zoom*f)),k=z/this.zoom;this.zoom=z;this.mx*=k;this.my=this.subir+(this.my-this.subir)*k;this.dibujar()}
 }
