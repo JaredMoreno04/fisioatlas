@@ -14,9 +14,9 @@ $("#listaHueso").innerHTML=PARTES_HUESO.map(([n,d],i)=>`<button class="list-grou
 $$("#hueso [data-i]").forEach(e=>e.onclick=()=>$$("#hueso [data-i]").forEach(o=>o.classList.toggle("activo",o.dataset.i===e.dataset.i)));
 
 function reparos(q=""){
-  const l=t=>t.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
-  $("#tablaReparos").innerHTML=Object.entries(HUESOS).filter(([k,h])=>l(h.es+h.reparos.join()).includes(l(q)))
-  .map(([k,h])=>`<tr><th>${h.es}</th><td>${h.reparos.map(r=>`<span class="chip">${r}</span>`).join("")}</td><td><a class="btn btn-sm btn-acento text-nowrap" href="atlas.html?hueso=${k}">Ver 3D</a></td></tr>`).join("");
+  const l=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  $("#tablaReparos").innerHTML=Object.entries(FICHAS).filter(([k,f])=>l(f.titulo+f.huesos.join()+f.reparos.join()+f.fisio.join()).includes(l(q)))
+  .map(([k,f])=>`<tr><th>${f.titulo}<div class="small fw-normal">${f.huesos.join(", ")}</div></th><td>${f.reparos.map(([n,x])=>`<div><b>${n}:</b> ${x}</div>`).join("")}</td><td>${f.fisio.map(x=>`<span class="chip">${x}</span>`).join("")}</td><td><a class="btn btn-sm btn-acento text-nowrap" href="atlas.html?hueso=${k}">Ver 3D</a></td></tr>`).join("");
 }
 reparos();$("#buscarReparo").oninput=e=>reparos(e.target.value);
 

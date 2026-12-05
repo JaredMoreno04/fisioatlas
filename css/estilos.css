@@ -92,3 +92,17 @@ body[data-fondo=rosa] #visor{background:radial-gradient(ellipse at 50% 38%,#8d6a
 #panel{z-index:6}
 @media(max-width:700px){#etiquetas button{font-size:.68rem;max-width:105px;padding:.15rem .35rem}}
 @media(max-width:700px){.zoom{flex-direction:row;left:.8rem;right:auto}}
+
+/* ===== Versión 3: hueso desprendido y fichas ===== */
+.libre{display:none;position:absolute;left:4.4rem;top:4.2rem;gap:.5rem;align-items:center;flex-wrap:wrap;z-index:4;max-width:calc(100% - 5rem)}
+.libre small{opacity:.75}.libre .on{background:var(--rosa);color:#24141f}
+#visor.suelto .libre{display:flex}#visor.suelto #c3d{cursor:move}
+#visor.suelto #panel{width:min(360px,calc(100% - 5.5rem));max-height:calc(100% - 18rem)}
+#panel dt{color:var(--rosa)}#panel dd{margin-bottom:.35rem;font-size:.92rem}
+#panel .chip.activo{background:var(--rosa);color:#24141f}
+#aviso{position:absolute;left:50%;top:4.4rem;transform:translateX(-50%);background:var(--caja);border:1px solid var(--rosa);border-radius:99px;padding:.35rem 1rem;opacity:0;pointer-events:none;transition:.3s;z-index:8;white-space:nowrap;font-size:.88rem}
+#aviso.ver{opacity:1}
+@media(min-width:701px){#visor.suelto #panel{max-height:calc(100% - 5rem);bottom:auto}#visor.suelto .abajo{left:calc(50% - 150px);width:min(520px,calc(100% - 420px))}#visor.suelto .zoom{right:auto;left:.8rem;bottom:2.8rem}}
+@media(max-width:700px){#visor.suelto .abajo,#visor.suelto .zoom,#visor.suelto .interfaz,#visor.suelto .libre small{display:none}
+ #visor.suelto #panel{left:.5rem;right:.5rem;width:auto;top:auto;bottom:.5rem;max-height:44%}}
+@media(max-width:700px){#visor.suelto #panel{overflow:visible;display:flex;flex-direction:column;height:44%}#visor.suelto #panel.d-none{display:none!important}#visor.suelto #panel>.btn-close{align-self:flex-end;flex:none}#contenido{overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}}

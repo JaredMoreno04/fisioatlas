@@ -7,7 +7,7 @@ HTML5, CSS3, JavaScript, WebGL y Bootstrap 5.3 (por CDN).
 ## Estructura
 - `index.html` inicio · `dashboard.html` información · `atlas.html` visor 3D
 - `css/estilos.css` diseño
-- `js/datos.js` textos y reparos óseos · `js/componentes.js` músculos adicionales
+- `js/fichas.js` huesos, reparos y fisiología de clase · `js/datos.js` textos · `js/componentes.js` músculos adicionales
 - `js/malla.js` geometría 3D (generada) · `js/modelo.js` la carga · `js/motor3d.js` render
 - `js/inicio.js` · `js/dashboard.js` · `js/atlas.js` lógica de cada página
 - `fuente/` código que esculpe el modelo (`node fuente/generar.js`, solo si cambias formas o puntos señalados)

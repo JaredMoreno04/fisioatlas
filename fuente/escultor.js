@@ -42,8 +42,8 @@ const Escultor = (() => {
 
   /* Convierte la escultura en malla ("surface nets").
      suma: formas que se funden; resta: huecos; k: suavidad de las uniones; h: detalle */
-  function mallar(suma,{resta=[],k=.5,h=.28}={}){
-    h*=1.32; // nivel de detalle (menor = más detalle y archivo más pesado)
+  function mallar(suma,{resta=[],k=.5,h=.28,corta=null,fino=false}={}){
+    if(!fino)h*=1.32; // nivel de detalle (menor = más detalle y archivo más pesado)
     const min=[0,1,2].map(i=>Math.min(...suma.map(f=>f.min[i]))-h*3);
     const max=[0,1,2].map(i=>Math.max(...suma.map(f=>f.max[i]))+h*3);
     const N=min.map((v,i)=>Math.ceil((max[i]-v)/h)+1),[nx,ny,nz]=N,V=new Float32Array(nx*ny*nz).fill(4);
@@ -54,6 +54,7 @@ const Escultor = (() => {
     const fundir=(a,b)=>{const t=Math.max(k-Math.abs(a-b),0)/(k||1);return Math.min(a,b)-t*t*k*.25};
     suma.forEach(f=>aplicar(f,fundir,k+h*3));
     resta.forEach(f=>aplicar(f,(a,b)=>Math.max(a,-b),h*3));
+    if(corta){let i=0;for(let c=0;c<nz;c++)for(let b=0;b<ny;b++)for(let a=0;a<nx;a++,i++)if(V[i]<h*2)V[i]=Math.max(V[i],corta(min[0]+a*h,min[1]+b*h,min[2]+c*h))}
     const pos=[],idx=[],id=new Int32Array(nx*ny*nz).fill(-1),esq=[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[1,0,1],[0,1,1],[1,1,1]];
     const ar=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]],v=new Array(8);
     for(let c=0;c<nz-1;c++)for(let b=0;b<ny-1;b++)for(let a=0;a<nx-1;a++){
@@ -73,6 +74,7 @@ const Escultor = (() => {
         if(V[i]<0)idx.push(q[0],q[1],q[2],q[0],q[2],q[3]);else idx.push(q[0],q[2],q[1],q[0],q[3],q[2]);
       }
     }
+    if(!pos.length)throw new Error("pieza vacía");
     // normales y sombra en las hendiduras (oclusión ambiental)
     const val=(p)=>{const f=p.map((x,i)=>cl((x-min[i])/h,0,N[i]-1.001)),g=f.map(Math.floor),t=f.map((x,i)=>x-g[i]);let s=0;
       for(const e of esq)s+=V[g[0]+e[0]+nx*(g[1]+e[1]+ny*(g[2]+e[2]))]*(e[0]?t[0]:1-t[0])*(e[1]?t[1]:1-t[1])*(e[2]?t[2]:1-t[2]);return s};

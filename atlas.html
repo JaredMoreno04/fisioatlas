@@ -29,11 +29,13 @@
 <section id="visor" class="d-none">
   <canvas id="c3d"></canvas>
   <canvas id="dibujo"></canvas>
+  <div id="aviso"></div>
+  <div class="libre"><button class="btn btn-sm btn-acento" id="regresar">↩ Regresar al esqueleto</button><button class="btn btn-sm btn-outline-light" id="modoMover">✋ Mover</button><small>Arrastra para girar el hueso</small></div>
   <svg id="lineas" class="ui"></svg>
   <div id="etiquetas" class="ui"></div>
   <div class="zoom ui"><button id="acercar" aria-label="Acercar">＋</button><button id="alejar" aria-label="Alejar">－</button><button id="todo" aria-label="Ver cuerpo completo">⛶</button></div>
   <div class="arriba ui"><button id="casa" class="cuadro" aria-label="Volver a la biblioteca">🏠</button><div id="nombre" class="d-none"><b></b><small></small></div></div>
-  <div class="lado ui"><button data-h="info" title="Información" aria-label="Información">ⓘ</button><button data-h="filtro" title="Filtrar" aria-label="Filtrar">⚗</button><button data-h="marcar" title="Marcador" aria-label="Marcador">🔖</button><button data-h="quiz" title="Quiz" aria-label="Quiz">📝</button><button data-h="lapiz" title="Dibujar" aria-label="Dibujar">✏️</button><button data-h="giro" title="Girar solo" aria-label="Girar solo">⟳</button></div>
+  <div class="lado ui"><button data-h="lista" title="Lista de huesos" aria-label="Lista de huesos">📋</button><button data-h="info" title="Información" aria-label="Información">ⓘ</button><button data-h="filtro" title="Filtrar" aria-label="Filtrar">⚗</button><button data-h="marcar" title="Marcador" aria-label="Marcador">🔖</button><button data-h="quiz" title="Quiz" aria-label="Quiz">📝</button><button data-h="lapiz" title="Dibujar" aria-label="Dibujar">✏️</button><button data-h="giro" title="Girar solo" aria-label="Girar solo">⟳</button></div>
   <div id="panel" class="d-none ui"><button class="btn-close btn-close-white float-end" id="cerrarPanel" aria-label="Cerrar"></button><div id="contenido"></div></div>
   <div class="abajo ui">
     <div class="historial"><button id="deshacer" aria-label="Deshacer">↶</button><button id="rehacer" aria-label="Rehacer">↷</button><button id="reiniciar" aria-label="Reiniciar">🔄</button></div>
@@ -61,6 +63,7 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="js/datos.js"></script>
 <script src="js/componentes.js"></script>
+<script src="js/fichas.js"></script>
 <script src="js/malla.js"></script>
 <script src="js/modelo.js"></script>
 <script src="js/motor3d.js"></script>
