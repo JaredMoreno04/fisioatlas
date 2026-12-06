@@ -56,12 +56,12 @@ const MUSCULOS = {
 };
 
 const FUNCIONES = [
-  ["🏛️","Sostén","El esqueleto es el armazón del cuerpo: sostiene los tejidos blandos y da inserción a los tendones.","La columna vertebral sostiene el tronco."],
-  ["🛡️","Protección","Resguarda órganos internos de lesiones.","El cráneo protege el encéfalo; la caja torácica, corazón y pulmones."],
-  ["🏃","Movimiento","Los huesos actúan como palancas y las articulaciones como puntos de apoyo cuando los músculos se contraen.","El bíceps tracciona el radio y flexiona el codo."],
-  ["⚖️","Homeostasis mineral","Almacena calcio y fósforo y los libera a la sangre según se necesiten.","Contiene cerca del 99 % del calcio corporal."],
-  ["🩸","Producción de células sanguíneas","La médula ósea roja realiza la hematopoyesis: eritrocitos, leucocitos y plaquetas.","En el adulto: pelvis, costillas, esternón y vértebras."],
-  ["🔋","Almacenamiento de triglicéridos","La médula ósea amarilla guarda adipocitos como reserva de energía.","Cavidad medular de los huesos largos."]
+  ["support","Sostén","El esqueleto es el armazón del cuerpo: sostiene los tejidos blandos y da inserción a los tendones.","La columna vertebral sostiene el tronco."],
+  ["shield","Protección","Resguarda órganos internos de lesiones.","El cráneo protege el encéfalo; la caja torácica, corazón y pulmones."],
+  ["activity","Movimiento","Los huesos actúan como palancas y las articulaciones como puntos de apoyo cuando los músculos se contraen.","El bíceps tracciona el radio y flexiona el codo."],
+  ["mineral","Homeostasis mineral","Almacena calcio y fósforo y los libera a la sangre según se necesiten.","Contiene cerca del 99 % del calcio corporal."],
+  ["drop","Producción de células sanguíneas","La médula ósea roja realiza la hematopoyesis: eritrocitos, leucocitos y plaquetas.","En el adulto: pelvis, costillas, esternón y vértebras."],
+  ["battery","Almacenamiento de triglicéridos","La médula ósea amarilla guarda adipocitos como reserva de energía.","Cavidad medular de los huesos largos."]
 ];
 
 const PARTES_HUESO = [

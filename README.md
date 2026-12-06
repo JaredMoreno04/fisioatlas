@@ -14,3 +14,12 @@ HTML5, CSS3, JavaScript, WebGL y Bootstrap 5.3 (por CDN).
 - `img/` logo, esquemas y miniaturas
 
 El modelo 3D es una representación propia con fines educativos.
+
+
+## Novedades de la versión 4
+- Colores azul y celeste, íconos minimalistas (js/iconos.js) y buscador tipo paleta (Ctrl+K).
+- Los tres modelos desprenden la pieza elegida (hueso, músculo) para girarla y moverla.
+- Esqueleto: círculos numerados sobre cada reparo óseo (js/reparos.js); sin tarjetas. Botón inferior izquierdo: hueso largo.
+- Muscular: círculos en las articulaciones que cruza el músculo; panel derecho con ejercicio de fortalecimiento, origen, inserción y composición (js/musculos_info.js). Botón inferior izquierdo: contracción muscular en 8 pasos (js/contraccion.js).
+- Articulaciones: círculos en cada articulación y panel con dibujo y lista de componentes (js/articulaciones.js).
+- El dashboard ya no incluye hueso largo, ejercicios ni contracción: están dentro del atlas 3D.

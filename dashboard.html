@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dashboard | FisioAtlas 3D</title>
   <link rel="icon" href="img/logo.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="css/estilos.css">
 </head>
@@ -19,54 +20,32 @@
 
 <main class="container py-4">
   <h1 class="fw-bold">Dashboard de información</h1>
-  <nav class="indice">
-    <a href="#esqueleto">Funciones</a><a href="#hueso">Hueso largo</a><a href="#reparos">Reparos óseos</a><a href="#articulaciones">Articulaciones</a><a href="#ejercicios">Movimientos y ejercicios</a><a href="#contraccion">Contracción</a><a href="#relacion">Estructura y función</a>
-  </nav>
+  <nav class="indice"><a href="#esqueleto">Funciones</a><a href="#reparos">Reparos óseos</a><a href="#articulaciones">Articulaciones</a><a href="#en3d">Atlas 3D</a><a href="#relacion">Estructura y función</a></nav>
   <div class="row g-3 my-2" id="cifras"></div>
 
   <section id="esqueleto"><h2>1. Funciones del sistema esquelético</h2><div class="row g-3" id="funciones"></div></section>
 
-  <section id="hueso"><h2>2. Partes de un hueso largo</h2>
-    <p>Toca un número de la imagen o un nombre de la lista.</p>
-    <div class="row g-4">
-      <div class="col-lg-5"><div class="tarjeta lienzo-img" id="svgHueso"></div></div>
-      <div class="col-lg-7"><div class="list-group" id="listaHueso"></div></div>
-    </div>
-  </section>
-
-  <section id="reparos"><h2>3. Reparos óseos</h2>
+  <section id="reparos"><h2>2. Reparos óseos</h2>
     <input class="form-control mb-3" id="buscarReparo" placeholder="Buscar hueso o reparo (ej. acromion)">
     <div class="table-responsive tarjeta"><table class="table table-hover align-middle mb-0"><thead><tr><th>Hueso</th><th>Reparos óseos y para qué sirven</th><th>Fisiología</th><th></th></tr></thead><tbody id="tablaReparos"></tbody></table></div>
   </section>
 
-  <section id="articulaciones"><h2>4. Componentes de una articulación sinovial</h2>
+  <section id="articulaciones"><h2>3. Componentes de una articulación sinovial</h2>
     <div class="row g-4">
       <div class="col-lg-5"><div class="tarjeta lienzo-img"><img src="img/articulacion.svg" alt="Esquema de una articulación sinovial" class="img-fluid"></div></div>
       <div class="col-lg-7"><div class="row g-2" id="componentes"></div></div>
     </div>
   </section>
 
-  <section id="ejercicios"><h2>5. Movimientos, músculos y ejercicios por región</h2>
-    <ul class="nav nav-pills mb-3" id="pestanas"></ul>
-    <div class="table-responsive tarjeta"><table class="table align-middle mb-0"><thead><tr><th>Movimiento</th><th>Músculo principal</th><th>Acción</th><th>Ejercicio de fortalecimiento</th></tr></thead><tbody id="tablaMov"></tbody></table></div>
-    <p class="small mt-2">Dosis orientativas para personas sanas. En pacientes, la carga se ajusta con valoración profesional y sin dolor.</p>
-  </section>
-
-  <section id="contraccion"><h2>6. Pasos de la contracción muscular</h2>
-    <div class="row g-4">
-      <div class="col-lg-6">
-        <div class="tarjeta lienzo-img" id="sarcomero"></div>
-        <div class="tarjeta mt-3"><span class="etiqueta" id="numPaso"></span><h3 id="tituloPaso" class="mt-2"></h3><p id="textoPaso"></p>
-          <button class="btn btn-outline-light" id="antes">← Anterior</button>
-          <button class="btn btn-acento" id="despues">Siguiente →</button>
-          <button class="btn btn-outline-light" id="auto">▶ Animar</button>
-        </div>
-      </div>
-      <div class="col-lg-6"><ol class="list-group list-group-numbered" id="listaPasos"></ol></div>
+  <section id="en3d"><h2>4. Explora en el atlas 3D</h2>
+    <div class="row g-3">
+      <div class="col-md-4"><a class="tarjeta enlace enlace-3d" href="atlas.html?modelo=huesos&hoja=hueso"><span class="icono"><i data-ico="bone" data-t="26"></i></span><div><h3 class="h6 mb-1">Partes de un hueso largo</h3><p class="small mb-0">En el modelo del esqueleto, botón inferior izquierdo.</p></div></a></div>
+      <div class="col-md-4"><a class="tarjeta enlace enlace-3d" href="atlas.html?modelo=musculos&hoja=contraccion"><span class="icono"><i data-ico="bolt" data-t="26"></i></span><div><h3 class="h6 mb-1">Contracción muscular (8 pasos)</h3><p class="small mb-0">Animación interactiva en el modelo muscular.</p></div></a></div>
+      <div class="col-md-4"><a class="tarjeta enlace enlace-3d" href="atlas.html?modelo=musculos"><span class="icono"><i data-ico="dumbbell" data-t="26"></i></span><div><h3 class="h6 mb-1">Músculos y ejercicios</h3><p class="small mb-0">Toca un músculo: su ejercicio aparece a la derecha.</p></div></a></div>
     </div>
   </section>
 
-  <section id="relacion"><h2>7. Relación estructura – función – movimiento</h2>
+  <section id="relacion"><h2>5. Relación estructura – función – movimiento</h2>
     <div class="table-responsive tarjeta"><table class="table mb-0"><thead><tr><th>Estructura</th><th>Función</th><th>Movimiento</th></tr></thead><tbody>
       <tr><td>Articulación glenohumeral: cavidad glenoidea poco profunda</td><td>Prioriza movilidad sobre estabilidad</td><td>Movimiento en los tres planos</td></tr>
       <tr><td>Acetábulo profundo y cabeza femoral</td><td>Estabilidad para soportar peso</td><td>Marcha y bipedestación</td></tr>
@@ -77,9 +56,10 @@
     <p class="small mt-3">Bibliografía sugerida para contrastar: Tortora y Derrickson, <i>Principios de anatomía y fisiología</i>; Drake et al., <i>Gray. Anatomía para estudiantes</i>.</p>
   </section>
 </main>
-<button id="reloj" class="btn btn-acento" title="Cronómetro de exposición">⏱ 0:00</button>
+<button id="reloj" class="btn btn-acento" title="Cronómetro de exposición"><i data-ico="timer" data-t="18"></i><span>0:00</span></button>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/iconos.js"></script>
 <script src="js/datos.js"></script>
 <script src="js/fichas.js"></script>
 <script src="js/dashboard.js"></script>

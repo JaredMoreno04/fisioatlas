@@ -5,23 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Atlas 3D | FisioAtlas 3D</title>
   <link rel="icon" href="img/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body class="atlas">
 
-
 <header class="tope">
-  <button id="abrirMenu" data-bs-toggle="offcanvas" data-bs-target="#lateral" aria-label="Menú">☰</button>
-  <button id="idioma" aria-label="Cambiar idioma">🌐 <span>ES</span></button>
-  <button id="lupa" aria-label="Buscar">🔍</button>
+  <button id="abrirMenu" data-bs-toggle="offcanvas" data-bs-target="#lateral" aria-label="Menú"><i data-ico="menu"></i></button>
+  <button id="idioma" aria-label="Cambiar idioma"><i data-ico="globe" data-t="18"></i><span>ES</span></button>
+  <button id="lupa" aria-label="Buscar"><i data-ico="search"></i></button>
   <strong class="mx-auto">FisioAtlas 3D</strong>
-  <a class="btn btn-sm btn-acento" href="dashboard.html">Dashboard</a>
+  <a class="btn btn-sm btn-acento" href="dashboard.html"><i data-ico="chart" data-t="16"></i> Dashboard</a>
 </header>
-<div id="busqueda" class="d-none"><input id="texto" class="form-control" placeholder="Buscar estructura…"><div id="resultados" class="list-group"></div></div>
+
+<div id="busqueda" class="d-none">
+  <div class="paleta" role="dialog" aria-label="Buscador">
+    <div class="caja"><i data-ico="search"></i><input id="texto" placeholder="Busca un hueso, músculo, articulación o reparo…" autocomplete="off"><kbd>Esc</kbd></div>
+    <div class="filtros" id="filtros"></div>
+    <div id="resultados"></div>
+  </div>
+</div>
 
 <section id="biblioteca">
-  <h1 class="h4 text-center my-3">Elige un cuerpo</h1>
+  <h1 class="h3 text-center my-4">Elige un cuerpo</h1>
   <div class="row g-3 justify-content-center" id="modelos"></div>
 </section>
 <div id="carga">Esculpiendo el modelo 3D…</div>
@@ -29,41 +37,63 @@
 <section id="visor" class="d-none">
   <canvas id="c3d"></canvas>
   <canvas id="dibujo"></canvas>
+  <div id="marcas" class="ui"></div>
   <div id="aviso"></div>
-  <div class="libre"><button class="btn btn-sm btn-acento" id="regresar">↩ Regresar al esqueleto</button><button class="btn btn-sm btn-outline-light" id="modoMover">✋ Mover</button><small>Arrastra para girar el hueso</small></div>
-  <svg id="lineas" class="ui"></svg>
-  <div id="etiquetas" class="ui"></div>
-  <div class="zoom ui"><button id="acercar" aria-label="Acercar">＋</button><button id="alejar" aria-label="Alejar">－</button><button id="todo" aria-label="Ver cuerpo completo">⛶</button></div>
-  <div class="arriba ui"><button id="casa" class="cuadro" aria-label="Volver a la biblioteca">🏠</button><div id="nombre" class="d-none"><b></b><small></small></div></div>
-  <div class="lado ui"><button data-h="lista" title="Lista de huesos" aria-label="Lista de huesos">📋</button><button data-h="info" title="Información" aria-label="Información">ⓘ</button><button data-h="filtro" title="Filtrar" aria-label="Filtrar">⚗</button><button data-h="marcar" title="Marcador" aria-label="Marcador">🔖</button><button data-h="quiz" title="Quiz" aria-label="Quiz">📝</button><button data-h="lapiz" title="Dibujar" aria-label="Dibujar">✏️</button><button data-h="giro" title="Girar solo" aria-label="Girar solo">⟳</button></div>
-  <div id="panel" class="d-none ui"><button class="btn-close btn-close-white float-end" id="cerrarPanel" aria-label="Cerrar"></button><div id="contenido"></div></div>
+  <div id="tip" class="d-none"></div>
+  <div class="libre"><button id="regresar"><i data-ico="back" data-t="16"></i> Regresar al cuerpo</button><button id="modoMover"><i data-ico="hand" data-t="16"></i> Mover</button><small>Arrastra para girar la pieza</small></div>
+  <div id="fisio" class="ui"></div>
+  <div class="zoom ui"><button id="acercar" aria-label="Acercar"><i data-ico="plus"></i></button><button id="alejar" aria-label="Alejar"><i data-ico="minus"></i></button><button id="todo" aria-label="Ver cuerpo completo"><i data-ico="fit"></i></button></div>
+  <div class="arriba ui"><button id="casa" class="cuadro" aria-label="Volver a la biblioteca"><i data-ico="home"></i></button><div id="nombre" class="d-none"><b></b><small></small></div></div>
+  <div class="lado ui">
+    <button data-h="lista" title="Lista" aria-label="Lista"><i data-ico="list"></i></button>
+    <button data-h="info" title="Información" aria-label="Información"><i data-ico="info"></i></button>
+    <button data-h="filtro" title="Filtrar" aria-label="Filtrar"><i data-ico="filter"></i></button>
+    <button data-h="marcar" title="Marcador" aria-label="Marcador"><i data-ico="bookmark"></i></button>
+    <button data-h="quiz" title="Quiz" aria-label="Quiz"><i data-ico="quiz"></i></button>
+    <button data-h="lapiz" title="Dibujar" aria-label="Dibujar"><i data-ico="pencil"></i></button>
+    <button data-h="giro" title="Girar solo" aria-label="Girar solo"><i data-ico="spin"></i></button>
+  </div>
+  <div id="panel" class="d-none ui"><button class="cierre" id="cerrarPanel" aria-label="Cerrar"><i data-ico="close" data-t="16"></i></button><div id="contenido"></div></div>
+  <button id="extra" class="ui d-none"></button>
+  <div id="hoja" class="d-none ui"><header><h2 id="hojaTitulo"></h2><button id="cerrarHoja" aria-label="Cerrar"><i data-ico="close"></i></button></header><div class="cuerpo" id="hojaCuerpo"></div></div>
   <div class="abajo ui">
-    <div class="historial"><button id="deshacer" aria-label="Deshacer">↶</button><button id="rehacer" aria-label="Rehacer">↷</button><button id="reiniciar" aria-label="Reiniciar">🔄</button></div>
+    <div class="historial"><button id="deshacer" aria-label="Deshacer"><i data-ico="undo" data-t="18"></i></button><button id="rehacer" aria-label="Rehacer"><i data-ico="redo" data-t="18"></i></button><button id="reiniciar" aria-label="Reiniciar"><i data-ico="reset" data-t="18"></i></button></div>
     <div class="controles">
-      <div class="capas"><small data-es="Capas musculares" data-en="Muscle layers">Capas musculares</small><div><button id="menos">−</button><b id="capa">0</b><button id="mas">+</button></div></div>
-      <button class="accion" id="vistas"><span>👁</span><small data-es="Vistas" data-en="Views">Vistas</small></button><button class="accion" id="transp"><span>◐</span><small data-es="Transparencia" data-en="Transparency">Transparencia</small></button><button class="accion" id="centrar"><span>◎</span><small data-es="Centrar" data-en="Center">Centrar</small></button><button class="accion" id="aislar"><span>⊙</span><small data-es="Aislar" data-en="Isolate">Aislar</small></button><button class="accion" id="multi"><span>⁘</span><small data-es="Selección múltiple" data-en="Multi select">Selección múltiple</small></button><button class="accion" id="ocultar"><span>🚫</span><small data-es="Ocultar" data-en="Hide">Ocultar</small></button>
+      <div class="capas"><small data-es="Capas musculares" data-en="Muscle layers">Capas musculares</small><div><button id="menos" aria-label="Menos capas"><i data-ico="minus" data-t="14"></i></button><b id="capa">0</b><button id="mas" aria-label="Más capas"><i data-ico="plus" data-t="14"></i></button></div></div>
+      <button class="accion" id="vistas"><span><i data-ico="eye"></i></span><small data-es="Vistas" data-en="Views">Vistas</small></button>
+      <button class="accion" id="transp"><span><i data-ico="contrast"></i></span><small data-es="Transparencia" data-en="Transparency">Transparencia</small></button>
+      <button class="accion" id="centrar"><span><i data-ico="target"></i></span><small data-es="Centrar" data-en="Center">Centrar</small></button>
+      <button class="accion" id="aislar"><span><i data-ico="isolate"></i></span><small data-es="Aislar" data-en="Isolate">Aislar</small></button>
+      <button class="accion" id="multi"><span><i data-ico="multi"></i></span><small data-es="Selección múltiple" data-en="Multi select">Selección múltiple</small></button>
+      <button class="accion" id="ocultar"><span><i data-ico="hide"></i></span><small data-es="Ocultar" data-en="Hide">Ocultar</small></button>
     </div>
   </div>
-  <label class="interfaz form-check form-switch"><input class="form-check-input" type="checkbox" id="sinUI"> <span data-es="Ocultar interfaz" data-en="Hide interface">Ocultar interfaz</span></label>
+  <label class="interfaz form-check form-switch ui"><input class="form-check-input" type="checkbox" id="sinUI"> <span data-es="Ocultar interfaz" data-en="Hide interface">Ocultar interfaz</span></label>
 </section>
 
-<div class="offcanvas offcanvas-start text-bg-dark" tabindex="-1" id="lateral">
+<div class="offcanvas offcanvas-start" tabindex="-1" id="lateral">
   <div class="offcanvas-header"><h2 class="h5 offcanvas-title">Menú</h2><button class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button></div>
   <div class="offcanvas-body">
-    <a class="item" href="index.html">🏠 Inicio</a><a class="item" href="dashboard.html">📊 Dashboard</a>
-    <h3 class="h6 mt-4">🔖 Marcadores</h3><div id="marcadores"></div>
-    <h3 class="h6 mt-4">🏆 Estadísticas</h3><div id="estadisticas"></div>
-    <h3 class="h6 mt-4">☀️ Tema</h3>
-    <p>Color de fondo: <button class="fondo" data-f="" style="background:#121214" aria-label="Oscuro"></button><button class="fondo" data-f="gris" style="background:#6d6d76" aria-label="Gris"></button><button class="fondo" data-f="rosa" style="background:#ffe3ef" aria-label="Rosa pastel"></button></p>
+    <a class="item" href="index.html"><i data-ico="home"></i> Inicio</a><a class="item" href="dashboard.html"><i data-ico="chart"></i> Dashboard</a>
+    <h3 class="h6 mt-4"><i data-ico="bookmark" data-t="16"></i> Marcadores</h3><div id="marcadores"></div>
+    <h3 class="h6 mt-4"><i data-ico="trophy" data-t="16"></i> Estadísticas</h3><div id="estadisticas"></div>
+    <h3 class="h6 mt-4"><i data-ico="sun" data-t="16"></i> Tema</h3>
+    <p>Fondo: <button class="fondo" data-f="" style="background:#0b1630" aria-label="Azul noche"></button><button class="fondo" data-f="medio" style="background:#2f5593" aria-label="Azul medio"></button><button class="fondo" data-f="celeste" style="background:#cfe8fb" aria-label="Celeste claro"></button></p>
     <label class="form-check form-switch"><input class="form-check-input" type="checkbox" id="lampara" checked> Luz de endoscopio</label>
-    <h3 class="h6 mt-4">ℹ️ Controles</h3><p class="small">Arrastra para girar · rueda o dos dedos para acercar · clic derecho o Shift para mover · toca una pieza para ver su nombre.</p>
+    <h3 class="h6 mt-4"><i data-ico="help" data-t="16"></i> Controles</h3><p class="small">Arrastra para girar · rueda o dos dedos para acercar · clic derecho o Shift para mover · toca una pieza para desprenderla y toca los círculos para ver su información.</p>
   </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/iconos.js"></script>
 <script src="js/datos.js"></script>
 <script src="js/componentes.js"></script>
 <script src="js/fichas.js"></script>
+<script src="js/reparos.js"></script>
+<script src="js/articulaciones.js"></script>
+<script src="js/musculos_info.js"></script>
+<script src="js/huesolargo.js"></script>
+<script src="js/contraccion.js"></script>
 <script src="js/malla.js"></script>
 <script src="js/modelo.js"></script>
 <script src="js/motor3d.js"></script>

@@ -18,13 +18,16 @@ class Visor3D {
                    mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
       void main(){if(plano>.5){gl_FragColor=vec4(color,1.);return;}
         vec3 n=normalize(vn);vec3 c=color;float ao=1.,brillo=.12,pot=22.;
-        if(tipo>.5){ /* músculo: fibras y tendones */
-          float f=ve.x*6.2832+ruido(vp*1.3)*2.2;
+        if(tipo>.5){ /* músculo: fascículos marcados, fibras y tendones blancos */
+          float f=ve.x*12.566+ruido(vp*1.3)*2.2;
           float fib=sin(f)*.5+sin(f*2.7+vp.y*.4)*.3;
           float ten=max(1.-smoothstep(.03,.2,ve.y),smoothstep(.8,.97,ve.y));
-          c*=.9+.2*fib+.16*(ruido(vp*vec3(3.,.5,3.))-.5);
-          if(sel<.5)c=mix(c,vec3(.86,.78,.70)*(.92+.14*fib),ten);
-          brillo=.2;pot=26.;
+          float hendidura=1.-smoothstep(0.,.3,abs(sin(ve.x*3.14159+.5*sin(ve.y*6.+vp.y*.3))));
+          c*=.82+.3*fib+.2*(ruido(vp*vec3(3.,.5,3.))-.5);
+          c=mix(c,c*vec3(1.22,1.1,1.1)+vec3(.05,0.,0.),smoothstep(.25,.9,ve.y)*(1.-smoothstep(.55,.95,ve.y))*.35);
+          c*=1.-.34*hendidura*(1.-ten);
+          if(sel<.5)c=mix(c,vec3(.93,.88,.8)*(.93+.13*fib),ten);
+          brillo=.34;pot=30.;
         }else{ /* hueso: manchas, poros y sombra en hendiduras */
           ao=ve.x;
           float m=ruido(vp*.55)*.6+ruido(vp*1.7)*.4;
@@ -39,7 +42,7 @@ class Visor3D {
         vec3 luz=vec3(.25,.24,.27)*(.6+.4*n.y)+vec3(1.,.96,.9)*d*.82+vec3(.45,.52,.7)*r2*.22;
         c*=luz*mix(.62,1.,ao);
         c+=pow(max(dot(n,normalize(L+vec3(0,0,1))),0.),pot)*brillo*ao;
-        c+=vec3(.35,.4,.55)*pow(1.-abs(n.z),3.)*.2*ao;
+        c+=(tipo>.5?vec3(.55,.12,.1):vec3(.35,.4,.55))*pow(1.-abs(n.z),3.)*.22*ao;
         gl_FragColor=vec4(c,alfa);}`));
     gl.linkProgram(pr);gl.useProgram(pr);
     this.loc={};["p","n","e"].forEach(a=>this.loc[a]=gl.getAttribLocation(pr,a));
@@ -126,9 +129,14 @@ class Visor3D {
     const c=this.canvas,asp=(c.clientWidth/c.clientHeight)||1,alto=Math.max(this.radio,this.ancho/asp)/this.zoom;
     return {esc:[1/(alto*asp),1/alto],dist:Math.max(alto*5.5,40)};
   }
-  proyectar(p){ // punto 3D -> píxeles
-    const R=this.R,d=p.map((v,k)=>v-this.centro[k]),q=[0,1,2].map(i=>R[i*3]*d[0]+R[i*3+1]*d[1]+R[i*3+2]*d[2]),{esc,dist}=this.camara(),w=1-q[2]/dist;
-    return {x:(q[0]*esc[0]/w+this.mx+1)/2*this.canvas.clientWidth,y:(1-q[1]*esc[1]/w-this.my)/2*this.canvas.clientHeight,z:q[2]};
+  proyectar(p,lig=false,nv=null){ // punto 3D -> píxeles (lig: el punto viaja con la pieza desprendida)
+    const R=this.R;let nz=1;
+    if(lig&&this.suelto.size){const O=this.obj,c=this.piv,d=this.desp,v=[p[0]-c[0],p[1]-c[1],p[2]-c[2]];
+      p=[0,1,2].map(i=>O[i*3]*v[0]+O[i*3+1]*v[1]+O[i*3+2]*v[2]+c[i]+d[i]);
+      if(nv)nv=[0,1,2].map(i=>O[i*3]*nv[0]+O[i*3+1]*nv[1]+O[i*3+2]*nv[2])}
+    if(nv)nz=R[6]*nv[0]+R[7]*nv[1]+R[8]*nv[2];
+    const dd=p.map((v,k)=>v-this.centro[k]),q=[0,1,2].map(i=>R[i*3]*dd[0]+R[i*3+1]*dd[1]+R[i*3+2]*dd[2]),{esc,dist}=this.camara(),w=1-q[2]/dist;
+    return {x:(q[0]*esc[0]/w+this.mx+1)/2*this.canvas.clientWidth,y:(1-q[1]*esc[1]/w-this.my)/2*this.canvas.clientHeight,z:q[2],nz};
   }
   dibujar(seleccion=false){
     const gl=this.gl,c=this.canvas,dpr=Math.min(devicePixelRatio||1,2),w=Math.round(c.clientWidth*dpr),h=Math.round(c.clientHeight*dpr);
@@ -144,7 +152,7 @@ class Visor3D {
       gl.bindBuffer(gl.ARRAY_BUFFER,p.vb);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,p.ib);
       [[L.p,3,0],[L.n,3,12],[L.e,2,24]].forEach(([a,n,o])=>{gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,n,gl.FLOAT,false,32,o)});
       let col=p.color;const s=e.sel.has(p.id);
-      if(seleccion)col=[(p.id&255)/255,(p.id>>8)/255,0];else if(s&&!natural)col=p.tipo==="musculo"?[.98,.55,.16]:[.98,.76,.30];
+      if(seleccion)col=[(p.id&255)/255,(p.id>>8)/255,0];else if(s&&!natural)col=p.tipo==="musculo"?[1,.46,.30]:[.52,.82,1];
       else if(e.apoyo.has(p.id))col=[col[0]*.78,col[1]*.78,col[2]*.78];
       colocarPieza(p);gl.uniform3fv(L.color,col);gl.uniform1f(L.alfa,alfa);gl.uniform1f(L.tipo,p.tipo==="musculo"?1:0);gl.uniform1f(L.sel,s&&!natural?1:0);
       gl.drawElements(gl.TRIANGLES,p.n,gl.UNSIGNED_INT,0);

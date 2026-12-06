@@ -16,3 +16,17 @@ Object.assign(MUSCULOS,{
   peroneos:{es:"Peroneos",en:"Fibularis muscles",region:"inferior",accion:"Eversión del pie; ayudan a la flexión plantar",ejercicio:"Eversión con banda, 3 × 15"},
   extdedos:{es:"Extensor largo de los dedos",en:"Extensor digitorum longus",region:"inferior",accion:"Extensión de los dedos y dorsiflexión",ejercicio:"Elevar los dedos del pie, 3 × 15"}
 });
+Object.assign(MUSCULOS,{
+  occipital:{es:"Occipital (vientre posterior)",en:"Occipitalis",region:"cabeza",accion:"Tracciona hacia atrás el cuero cabelludo",ejercicio:"Elevar cejas y llevar el cuero cabelludo atrás, 3 s × 10"},
+  procero:{es:"Prócer",en:"Procerus",region:"cabeza",accion:"Arruga la piel entre las cejas",ejercicio:"Fruncir el puente nasal, 3 s × 10"},
+  nasal:{es:"Nasal",en:"Nasalis",region:"cabeza",accion:"Comprime y dilata las fosas nasales",ejercicio:"Abrir y cerrar las narinas, 3 s × 10"},
+  elevador:{es:"Elevador del labio superior",en:"Levator labii superioris",region:"cabeza",accion:"Eleva el labio superior",ejercicio:"Mostrar los dientes superiores, 3 s × 10"},
+  cigomaticomenor:{es:"Cigomático menor",en:"Zygomaticus minor",region:"cabeza",accion:"Eleva el labio superior",ejercicio:"Sonrisa suave elevando el labio, 3 s × 10"},
+  buccinador:{es:"Buccinador",en:"Buccinator",region:"cabeza",accion:"Comprime la mejilla contra los dientes",ejercicio:"Soplar con resistencia o inflar mejillas, 5 s × 10"},
+  risorio:{es:"Risorio",en:"Risorius",region:"cabeza",accion:"Lleva la comisura hacia lateral",ejercicio:"Sonrisa horizontal sostenida, 3 s × 10"},
+  depresorangulo:{es:"Depresor del ángulo de la boca",en:"Depressor anguli oris",region:"cabeza",accion:"Desciende la comisura labial",ejercicio:"Bajar las comisuras, 3 s × 10"},
+  depresorlabio:{es:"Depresor del labio inferior",en:"Depressor labii inferioris",region:"cabeza",accion:"Desciende el labio inferior",ejercicio:"Mostrar los dientes inferiores, 3 s × 10"},
+  mentoniano:{es:"Mentoniano",en:"Mentalis",region:"cabeza",accion:"Eleva y protruye el labio inferior",ejercicio:"Subir el mentón (puchero), 3 s × 10"},
+  esternohioideo:{es:"Esternohioideo",en:"Sternohyoid",region:"cabeza",accion:"Desciende el hueso hioides tras la deglución",ejercicio:"Deglución con esfuerzo, 3 × 8"},
+  redondo:{es:"Redondo mayor",en:"Teres major",region:"superior",accion:"Extensión, aducción y rotación medial del hombro",ejercicio:"Remo con banda y codo pegado, 3 × 12"}
+});

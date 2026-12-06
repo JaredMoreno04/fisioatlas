@@ -27,7 +27,7 @@ function construirModelo(){
       if(!u)u=norm(cross(d,Math.abs(d[2])<.9?[0,0,1]:[1,0,0]));
       u=norm(sub(u,mul(d,u[0]*d[0]+u[1]*d[1]+u[2]*d[2])));const v=cross(d,u),rr=.22+(r-.22)*Math.pow(Math.sin(Math.PI*cl(t*.92+.04)),.8);
       const f=[],e=[];for(let j=0;j<L;j++){const a=j/L*Math.PI*2,k=rr*(1+.045*Math.sin(a*7+t*3));
-        f.push(add(c,add(mul(u,Math.cos(a)*k),mul(v,Math.sin(a)*k*plano))));e.push([j/L*Math.max(3,Math.round(r*7)),t])}
+        f.push(add(c,add(mul(u,Math.cos(a)*k),mul(v,Math.sin(a)*k*plano))));e.push([j/L*Math.max(2,Math.round(r*4)),t])}
       filas.push(f);ext.push(e)}
     return malla(filas,ext);
   }
@@ -38,14 +38,14 @@ function construirModelo(){
       for(let j=0;j<=M;j++){const s=j/M,x=add(p,mul(sub(q,p),s));
         const nn=norm(cross(sub(curvaP(a,Math.min(1,t+.05)),curvaP(a,Math.max(0,t-.05))),sub(q,p)));
         const gr=g*(.18+.82*Math.sin(Math.PI*(.06+.88*s)))*(.5+.5*Math.sin(Math.PI*(.04+.92*t)))/2;
-        f.push(add(x,mul(nn,gr)));at.push(add(x,mul(nn,-gr)));e.push([t*14,s]);ea.push([t*14,s])}
+        f.push(add(x,mul(nn,gr)));at.push(add(x,mul(nn,-gr)));e.push([t*7,s]);ea.push([t*7,s])}
       filas.push(f.concat(at.reverse()));ext.push(e.concat(ea.reverse()))}
     return malla(filas,ext);
   }
   const unir=(...ms)=>{const r={pos:[],idx:[],nor:[],ext:[]};ms.forEach(m=>{const o=r.pos.length;r.pos.push(...m.pos);r.nor.push(...m.nor);r.ext.push(...m.ext);m.idx.forEach(i=>r.idx.push(i+o))});return r};
 
   const partes=[];
-  const HUESO=[.83,.76,.62],CART=[.66,.73,.76],LIG=[.80,.80,.74],MUS=[.66,.19,.16];
+  const HUESO=[.83,.76,.62],CART=[.66,.73,.76],LIG=[.80,.80,.74],MUS=[.74,.17,.15];
   function parte(clave,tipo,region,geo,es,en,color,capa=0,marcas=[]){partes.push({id:partes.length+1,clave,tipo,region,geo,es,en,color,capa,marcas})}
   function hueso(clave,region,geo,es,en,marcas){const d=HUESOS[clave];parte(clave,"hueso",region,geo,es||d.es,en||d.en,HUESO,0,marcas)}
   const refl=ms=>ms.map(([n,p])=>[n,[-p[0],p[1],p[2]]]);
@@ -302,13 +302,101 @@ function construirModelo(){
   par("pie","inferior",mallar(pie,{h:.15,k:.12}),[["Metatarsianos",[9.5,3.4,10]],["Falanges proximales",[9,2,14.5]],["Falanges distales",[7,1.6,18]],["Tuberosidad del 5.º metatarsiano",[14.5,2,6]]]);
   partes.slice(-2).forEach((p,i)=>p.es=`Metatarsianos y falanges (${i?"pie derecho":"pie izquierdo"})`);
   /* --- Músculos: capa 1 = profundos, capa 2 = superficiales --- */
-    musculo("frontal",abanico([[.4,171.2,3.5],[3,171,4],[6,168.5,2.5]],[[.5,163.8,8.6],[2.8,164.6,8.4],[5.4,163.2,6.4]],.55),2);
-  musculo("orbicular",huso([[.9,161,8.2],[2.6,162.9,8.1],[4.7,161,6.8],[2.7,159,8],[.9,161,8.2]],.55,.6),2);
-  musculo("cigomatico",huso([[5.6,159,5],[4,156.5,6.6],[2.6,154.6,7.4]],.55,.6),2);
-  musculo("orbboca",huso([[0,155.5,8.6],[2.4,154,7.8],[0,152.8,8.4]],.5,.7),2);
-  musculo("escaleno",huso([[1.8,151,-2],[4,146,-1],[6,141,1]],.9),1);
-  musculo("infraespinoso",abanico([[6.6,137,-12.6],[7.2,131,-12.6],[9.6,126,-11.8]],[[18,141,-4.5],[19.5,139,-4.5],[18,136,-5]],1.3),1);
-  musculo("serrato",abanico([[9,138,6],[12.8,131,6],[13.6,124,5],[12.6,118,5]],[[11,134,-7],[10.5,130,-9],[10,127,-10],[9.5,125,-10.5]],.8),1);
+  /* Superficie del hueso vista desde un centro: sirve para "vestir" cráneo y tórax */
+  function mapa(pts,coord,nu,nv,dil){
+    let G=new Float32Array(nu*nv);
+    pts.forEach(p=>{const [u,v,r]=coord(p);const i=((Math.floor(u*nu)%nu)+nu)%nu,j=Math.floor(v*nv);if(j>=0&&j<nv&&r>G[j*nu+i])G[j*nu+i]=r});
+    const pasada=(f)=>{const N=new Float32Array(nu*nv);for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const l=[];for(let b=-dil;b<=dil;b++)for(let a=-dil;a<=dil;a++){const jj=j+b;if(jj<0||jj>=nv)continue;l.push(G[jj*nu+(i+a+nu)%nu])}N[j*nu+i]=f(l)}G=N};
+    pasada(l=>Math.max(...l));
+    for(let k=0;k<2;k++)pasada(l=>{const q=l.filter(x=>x>0);return q.length?q.reduce((a,b)=>a+b,0)/q.length:0});
+    return (u,v)=>{const x=u*nu-.5,y=Math.max(0,Math.min(nv-1.001,v*nv-.5)),i=Math.floor(x),j=Math.floor(y),a=x-i,b=y-j,g=(i,j)=>G[j*nu+((i%nu)+nu)%nu];
+      return g(i,j)*(1-a)*(1-b)+g(i+1,j)*a*(1-b)+g(i,j+1)*(1-a)*b+g(i+1,j+1)*a*b};
+  }
+  const vert=f=>partes.filter(f).flatMap(p=>p.geo.pos);
+  const CC=[0,159,0];
+  const cCab=p=>{const d=sub(p,CC),r=Math.hypot(...d);return [Math.atan2(d[0],d[2])/(2*Math.PI)+.5,Math.asin(d[1]/(r||1))/Math.PI+.5,r]};
+  const mCab=mapa(vert(p=>(p.clave==="craneo"||p.clave==="mandibula")&&p.es!=="Esfenoides"&&p.es!=="Etmoides"),cCab,96,48,1);
+  const enCara=(p,off)=>{const [u,v,r]=cCab(p),R=mCab(u,v)||r;return add(CC,mul(norm(sub(p,CC)),R+off))};
+  const cTor=p=>[Math.atan2(p[0],p[2]+1.5)/(2*Math.PI)+.5,(p[1]-94)/64,Math.hypot(p[0],p[2]+1.5)];
+  const mTor=mapa(vert(p=>["costilla","esternon","toracica","lumbar","cervical"].includes(p.clave)||(p.clave==="escapula")),cTor,80,64,2);
+  const enTorso=(p,off,peso)=>{const [u,v,r]=cTor(p),R=mTor(u,v);if(!R||peso<=0)return p;
+    const rr=Math.max(r,r+(R+off-r)*peso),k=rr/(r||1);return [p[0]*k,p[1],(p[2]+1.5)*k-1.5]};
+
+  /* Manto muscular: filas de puntos desde el origen (s=0) hasta la inserción (s=1) */
+  function manto(filasC,{g=1,S=48,M=26,nf=9,tend=[.04,.9],centro=p=>[0,p[1],-1.5],envolver=null,anillo=false,surco=.2}={}){
+    const base=[];
+    for(let i=0;i<=M;i++){const s=i/M,f=[];for(let j=0;j<=S;j++){const t=j/S,col=filasC.map(c=>curvaP(c,t));let q=col.length>2?curvaP(col,s):add(col[0],mul(sub(col[1],col[0]),s));
+      if(envolver)q=envolver(q,s,t);f.push(q)}base.push(f)}
+    const filas=[],ext=[];
+    for(let i=0;i<=M;i++){const s=i/M,fu=[],de=[],eu=[],ed=[];
+      for(let j=0;j<=S;j++){const t=j/S,q=base[i][j],dt=sub(base[i][Math.min(S,j+1)],base[i][Math.max(0,j-1)]),ds=sub(base[Math.min(M,i+1)][j],base[Math.max(0,i-1)][j]);
+        let n=norm(cross(dt,ds));const fuera=sub(q,centro(q));if(n[0]*fuera[0]+n[1]*fuera[1]+n[2]*fuera[2]<0)n=mul(n,-1);
+        const borde=anillo?1:Math.pow(Math.max(0,Math.sin(Math.PI*(.015+.97*t))),.4);
+        const largo=Math.pow(Math.max(0,Math.sin(Math.PI*(.05+.9*s))),.55);
+        const fase=(anillo?s*nf*.55:t*nf*.55),haz=1-surco+surco*Math.pow(Math.abs(Math.sin(Math.PI*fase+.35*Math.sin(s*5+t*3))),.45);
+        const h=.1+g*borde*largo*haz;
+        fu.push(add(q,mul(n,h)));de.push(add(q,mul(n,-.12)));
+        const e=anillo?[Math.min(12.6,s*nf*.5),.5]:[Math.min(12.6,t*nf*.5),.2+.6*cl((s-tend[0])/(tend[1]-tend[0]))-(s<tend[0]?.2*(1-s/Math.max(tend[0],.01)):0)+(s>tend[1]?.2*cl((s-tend[1])/(1.001-tend[1])):0)];
+        eu.push(e);ed.push(e)}
+      filas.push(fu.concat(de.reverse()));ext.push(eu.concat(ed.reverse()))}
+    return malla(filas,ext);
+  }
+  const cara=(filas,{off=.12,...o}={})=>manto(filas,{S:36,M:18,surco:.28,centro:()=>CC,envolver:q=>enCara(q,off),...o});
+  const torso=(filas,{off=.5,peso=()=>1,...o}={})=>manto(filas,{envolver:(q,s,t)=>enTorso(q,off,peso(s,t)),...o});
+  function anillo(c,r0,r1,z,o){const el=(r,dz)=>[...Array(13)].map((_,i)=>{const a=i/12*Math.PI*2;return [c[0]+Math.cos(a)*r[0],c[1]+Math.sin(a)*r[1],z+dz]});
+    return cara([el(r0,.2),el([(r0[0]+r1[0])/2,(r0[1]+r1[1])/2],0),el(r1,-.4)],{anillo:true,M:16,S:48,centro:()=>CC,...o})}
+  const h2=(a,ra,b,rb,pl=.75)=>unir(huso(a,ra,pl),huso(b,rb,pl));
+
+  /* Cara y cabeza */
+  musculo("frontal",cara([[[.15,163,7.9],[2.6,163.9,8],[5.2,163,6]],[[.15,167,7.6],[3,167.5,7],[5.4,166,5]],[[.15,171.5,3.5],[2.8,171.3,3],[4.8,169.5,2.5]]],{g:0.7,nf:14,tend:[.02,.82],off:.18}),2);
+  musculo("occipital",cara([[[.3,160.5,-9],[3,161,-8.4],[5.4,160.5,-6]],[[.3,166,-9.5],[3.2,166,-9],[5.8,165,-6.5]]],{g:0.63,nf:12,tend:[.02,.75],off:.15}),2);
+  musculo("temporal",cara([[[5,165,5],[5.8,170,2],[6,170.5,-1.5],[6.5,166,-5]],[[6.5,162,4.3],[7,165,2],[7,165,-.5],[7,162,-2.5]],[[5.6,159.4,3.4],[6,159.4,2.7],[6,159.4,2],[6,159.6,1.2]]],{g:0.77,nf:18,tend:[0,.72],off:.15}),2);
+  musculo("orbicular",anillo([2.55,160.9],[1.25,.62],[2.75,2.3],7.6,{g:0.588,nf:9,off:.3}),2);
+  musculo("procero",cara([[[.1,159.8,8.6],[.55,159.8,8.4]],[[.1,163.6,7.9],[.95,163.5,7.8]]],{g:0.49,nf:4,off:.42}),2);
+  musculo("nasal",cara([[[1.9,157.2,7.3],[1.5,158.6,7.4]],[[.12,159,8.6],[.12,160,8.6]]],{g:0.392,nf:4,off:.3,tend:[0,.7]}),2);
+  musculo("elevador",cara([[[1.15,159,7.6],[2.3,158.8,7.4],[3.2,158.8,6.8]],[[.95,156.5,8],[1.8,156.4,7.8],[2.6,156.6,7.2]],[[.7,154.9,8.4],[1.3,154.8,8.2],[2,154.6,7.8]]],{g:0.63,nf:7,off:.3,tend:[0,.97]}),2);
+  musculo("cigomaticomenor",cara([[[3.5,159,6.4],[4.1,158.8,6]],[[2.9,156.8,7.2],[3.4,156.4,6.8]],[[2.1,154.7,7.8],[2.55,154.5,7.4]]],{g:0.532,nf:3,off:.55}),2);
+  musculo("cigomatico",cara([[[4.7,158.8,5.4],[5.6,158.4,4.5]],[[3.9,156.4,6.4],[4.7,155.9,5.6]],[[2.8,154.4,7.4],[3.2,153.8,6.9]]],{g:0.77,nf:4,off:.6}),2);
+  musculo("buccinador",cara([[[5,156.6,3.6],[5,155,3.6],[4.8,153.4,3.6]],[[3.9,155.6,6],[4,154.2,5.8],[3.7,152.9,5.8]],[[2.9,154.5,7.2],[3,153.9,7.2],[2.9,153.3,7.2]]],{g:0.49,nf:7,off:.1,tend:[0,1]}),1);
+  musculo("risorio",cara([[[5.2,155.6,3.8],[5.2,154.6,3.8]],[[3.1,154.1,7.1],[3.1,153.6,7.1]]],{g:0.392,nf:4,off:.7}),2);
+  musculo("masetero",cara([[[3.7,158.5,5.4],[5.6,158.7,3],[6.2,159,1]],[[4.3,155.3,4.6],[5.4,155.4,2.6],[5.6,155.6,.8]],[[3.7,152,4],[4.9,152.3,2.2],[5,153,.5]]],{g:1.4,nf:9,off:.2,surco:.22,tend:[.05,.92]}),2);
+  musculo("orbboca",anillo([0,153.85],[1.35,.18],[3.05,1.75],8.2,{g:0.84,nf:7,off:.5}),2);
+  musculo("depresorangulo",cara([[[1.9,151.2,6.8],[4.1,151.4,5]],[[2.4,152.4,7.2],[3.4,152.5,6.4]],[[2.8,153.5,7.4],[3.2,153.6,7]]],{g:0.588,nf:5,off:.4,tend:[0,.95]}),2);
+  musculo("depresorlabio",cara([[[1,151.1,7.6],[2.5,151.2,6.4]],[[.35,152.7,8.2],[1.7,152.6,7.6]]],{g:0.49,nf:4,off:.28}),2);
+  musculo("mentoniano",cara([[[.12,150.7,8.1],[1.05,150.8,7.8]],[[.12,152.4,8.3],[.7,152.4,8.1]]],{g:0.7,nf:3,off:.2,tend:[0,.98]}),2);
+
+  /* Cuello */
+  musculo("ecm",h2([[1.5,142.8,6.8],[3,147,5],[4.6,152,1.8],[5.7,157.8,-2.6]],1.6,[[5,143.2,6.4],[4.6,147.5,3.8],[5,152.5,.6],[6,157.6,-3.2]],1.4,.72),2);
+  musculo("esternohioideo",huso([[.85,142.8,6.2],[.8,146.5,4.2],[.9,150.2,4.4]],.8,.55),2);
+  musculo("escaleno",h2([[1.6,151,-2],[3.4,147,-.8],[5,141.8,1.6]],.8,[[1.8,150,-3],[4.2,146,-2.4],[6.6,141.6,-1]],.75),1);
+
+  /* Hombro y tórax */
+  const hom=p=>[16,136,-2];
+  musculo("pectoral",unir(
+    torso([[[11,142.9,5.8],[7,142.4,7.6],[2.2,142,7]],[[15.5,141,5.2],[8,139,10],[1.2,139,8.4]],[[19.5,134.5,2.4],[18.6,132.8,2.6],[18,131.4,1.8]],[[21.2,130,.4],[21,128.8,.4],[20.8,127.8,0]]],{g:2.025,nf:9,S:40,off:1.1,peso:s=>1-s*1.5,tend:[0,.84]}),
+    torso([[[1.4,141.2,7.8],[1,134,9.6],[.9,126.5,10.2]],[[7.5,139,10.4],[7.5,133,11.4],[7,126,11]],[[15.6,136,6.6],[15,131.5,6.8],[13.6,128,6.6]],[[20.4,135.6,.8],[20.6,133.6,.8],[20.4,131.4,.4]]],{g:2.7,nf:16,S:56,off:1.2,peso:s=>1-s*1.45,tend:[0,.86]}),
+    torso([[[1,126,10.2],[3.5,123,10.8],[8,121.2,9.6]],[[7,126.4,10.8],[9,124,10.8],[11.5,122.8,8.6]],[[20.2,136.4,.4],[20,135,.6],[19.6,133.8,.6]]],{g:1.35,nf:8,S:30,off:.9,peso:s=>1-s*1.5,tend:[0,.84]})),2);
+  musculo("deltoides",unir(
+    manto([[[10.6,144,4],[13,144.6,2.4],[16.6,145.2,.8]],[[14.6,139.6,4.6],[18.8,140.2,3.9],[22.6,141,1.8]],[[19.6,132.4,2.2],[21.8,132.6,2],[23.4,133,.8]],[[22,124.6,-.4],[22.5,124.4,-.8],[23,124.6,-1.2]]],{g:1.823,nf:8,S:30,M:30,centro:hom,surco:.3,tend:[.03,.84]}),
+    manto([[[16.8,145.4,.5],[18.9,145.6,-1.6],[17.8,145,-4]],[[22.8,141.2,1.4],[24.4,141,-2.2],[22.2,141,-5.8]],[[23.6,133,.6],[24.6,133,-2],[23,133,-4.6]],[[23,124.6,-1],[23.2,124.2,-1.8],[22.8,124.6,-2.6]]],{g:1.823,nf:9,S:30,M:30,centro:hom,surco:.32,tend:[.03,.85]}),
+    manto([[[17.4,144.8,-4.4],[13.6,142.6,-10],[9.6,139.6,-12.4]],[[22,141,-6.2],[18.4,138,-9],[13.6,136,-11.6]],[[22.8,133,-4.8],[21,131.6,-5.8],[19,130.6,-7]],[[22.7,124.6,-2.8],[22.2,124.4,-3],[21.7,124.6,-3]]],{g:1.552,nf:8,S:30,M:30,centro:hom,surco:.28,tend:[.1,.84]})),2);
+  musculo("trapecio",torso([[[.35,157,-8.4],[.35,149,-8],[.35,143,-9.8],[.35,134,-12.4],[.35,126,-12.6],[.35,116,-10.6]],[[3,153.6,-6.6],[6.5,147.5,-6.2],[8,142.6,-11],[4.6,135,-13],[3,128,-12.8],[1.8,119,-11.4]],[[6,147,-3],[13,146,-4.4],[15,142.4,-10],[9.6,139.6,-13],[7.4,137.4,-13.2],[5.6,135.6,-13]],[[8.5,143.6,4],[17.6,145.6,-1.8],[16.4,143.6,-8.8],[11,141.2,-13],[8.2,139.2,-13.4],[6.4,138,-13.2]]],{g:1.552,nf:24,S:70,M:28,off:.9,peso:(s,t)=>t<.12?0:1-s*.9,tend:[.07,.93],surco:.16}),2);
+  musculo("infraespinoso",manto([[[6.4,137.6,-12.6],[6.8,132,-12.8],[8.8,126.4,-12]],[[11,139,-12.4],[11.8,134,-12.2],[11.8,130,-11]],[[17.8,141.8,-5.4],[18.8,139.6,-5.2],[18.4,137,-5.6]]],{g:1.485,nf:10,S:30,centro:()=>[10,134,0],tend:[0,.86]}),1);
+  musculo("redondo",huso([[8.6,125.6,-12.2],[13,128.6,-9.6],[17,133,-5],[20,134,-2]],1.7,.7),2);
+  musculo("dorsal",torso([[[.5,128,-12.2],[.7,118,-10.4],[1.4,108,-9],[4,103,-9.4],[10.5,108,-7]],[[7,129,-13],[8,121,-12],[9,114,-10.6],[10.5,111,-9],[12.8,112,-4]],[[13.6,129.4,-10],[14,126,-9],[14.4,122,-7.6],[14.4,119,-6],[14,118,-2]],[[19.4,135,-2.4],[19.2,134,-2.8],[18.8,133,-3.2],[18.4,132,-3.4],[18,131,-3]]],{g:1.282,nf:22,S:60,M:30,off:.65,peso:s=>1-s*1.35,tend:[.12,.88],surco:.18}),2);
+  musculo("serrato",unir(...[0,1,2,3,4,5].map(i=>{const y=134.5-i*3.5,x=11.2+Math.min(i,3)*.5;
+    return torso([[[x-2.6,y-1.4,8],[x-2.8,y-3.6,7.8]],[[x+1.6,y+.2,3.4],[x+1.6,y-2.8,3.4]],[[x+1.4,y+3.4-i*.2,-3],[x+1.4,y+.6,-3]]],{g:1.35,nf:3,S:12,M:18,off:.55,surco:.3,tend:[0,.97]})})),2);
+
+  /* Abdomen y espalda */
+  const abd=(y0,y1)=>{const z=y=>y>115?10.2+(122-y)*.0:y>98?9.6+(y-98)*.035:7.6+(y-89)*.22,w=y=>y>108?6.4:y>98?6:2.6+(y-89)*.38;
+    const fila=y=>[[.45,y,z(y)+.7],[w(y)*.5,y,z(y)+.55],[w(y),y,z(y)-.9]];return manto([fila(y0),fila((y0+y1)/2),fila(y1)],{g:1.25,nf:7,S:22,M:16,surco:.14,tend:[.05,.95]})};
+  musculo("recto",unir(abd(89,101.3),abd(101.8,108.2),abd(108.7,115.2),abd(115.7,122.6)),2);
+  musculo("oblicuo",torso([[[7.4,124,9],[11.6,123,6],[13.6,118,1],[13,114,-5]],[[7,115,9.8],[11,113,7.6],[13.8,111,2.4],[13.6,111,-3]],[[6.4,106,9.2],[7.6,99,8.2],[12,104,5.4],[13.6,108,-.6]]],{g:.85,nf:18,S:44,off:.35,peso:s=>1-s*1.2,tend:[0,.8],surco:.18}),2);
+  musculo("erector",h2([[2.4,148,-6],[3.2,134,-10.2],[3.4,118,-9.4],[3,100,-7.6]],1.8,[[4.6,140,-8.4],[5.8,128,-10],[5.4,114,-8.6],[4.4,101,-8]],1.6,.65),1);
+
+  /* Brazo */
+  musculo("biceps",h2([[17.6,141,.2],[19.6,135,1.8],[21.8,126,2.4],[23,116,2.4],[24.8,104.4,.2]],2,[[16.4,140.6,1.8],[18.2,132,1.8],[20.4,123,2.4],[21.8,115,1.8],[24.4,104.6,.2]],1.9,.85),2);
+  musculo("triceps",unir(huso([[16.4,137.6,-4.4],[18.2,130,-6.2],[20.4,120,-5.6],[22,110,-4]],2.2),huso([[20.4,137,-4],[23.2,128,-4.6],[23.4,119,-4],[22.4,110,-3.8]],1.8),huso([[20,124,-3.6],[21,117,-4.4],[22,108.6,-3.8]],1.4)),2);
   musculo("braquial",huso([[21,125,-1],[21.8,117,.2],[22.4,109,.4],[22.6,104,-.6]],1.8),1);
   musculo("braquiorradial",huso([[24.5,115,-1],[26.4,106,.8],[28,96,1.6],[29,85,1.4]],1.45),2);
   musculo("palma",huso([[28.3,82,1.4],[29.8,78,2.2],[31.5,74,3.2]],1,.6),2);
@@ -317,19 +405,7 @@ function construirModelo(){
   musculo("gracil",huso([[1.6,87,4.5],[3.8,72,1],[5.5,56,-1.5],[8,42,1]],.85,.6),2);
   musculo("peroneos",huso([[14,42,-1.5],[13.8,32,-.6],[12.8,18,-1.4],[12,7,-2],[13,3.5,3]],1.05),2);
   musculo("extdedos",huso([[11.8,42,1],[11.8,30,2],[10.6,14,2],[10.2,5,5],[10.5,2.8,11]],.9),2);
-  musculo("temporal",abanico([[6.6,162,4.5],[7.3,169,0],[6.8,164,-5]],[[5.6,156,3.6],[6,156,2.6],[5.6,156,1.6]],.7),2);
-  musculo("masetero",huso([[5.8,157,3],[5.5,155,2.6],[4.7,152,2.4]],1.4,.6),2);
-  musculo("ecm",huso([[5.6,158,-2.5],[4.6,151,1.5],[2,143,6.4]],1.5),2);
-  musculo("erector",huso([[2.8,148,-6],[3.6,134,-10],[3.8,118,-9],[3.4,100,-7]],2.4,.65),1);
   musculo("iliopsoas",huso([[3,116,-3],[6.5,103,1],[10.5,94,4],[13,85,0]],2.4),1);
-  musculo("trapecio",abanico([[.6,157,-6],[.8,142,-8],[.8,130,-12],[.8,117,-11]],[[6,148,-5],[18,145,-4],[11,140,-12],[3,121,-12]]),2);
-  musculo("pectoral",abanico([[2,142,7.6],[1.5,134,10],[2,125,11],[5,122,11]],[[17,139,2.5],[20,133,1],[20,131,0],[19,130,0]],1.2),2);
-  musculo("dorsal",abanico([[1,128,-11.5],[1.2,115,-9.5],[2,106,-8],[10,108,-7.5]],[[19,133,-3],[18.5,132,-4],[17.5,130,-5],[16.5,128,-5]]),2);
-  musculo("recto",abanico([[1,122,11],[1,110,9],[.8,98,9],[.8,89,7.6]],[[7,121,10],[7,110,8.5],[6,98,8.5],[2.5,89,7.4]],1.2),2);
-  musculo("oblicuo",abanico([[11.5,125,8],[13.8,118,3],[13,112,-3]],[[6.5,108,9],[11,101,6],[13.6,107,-1]]),2);
-  musculo("deltoides",huso([[15,145,0],[21.6,139,-1],[22.4,132,-1.5],[21.5,124,-2]],3.6,.8),2);
-  musculo("biceps",huso([[17,139,1],[20.5,129,1.4],[22.5,117,1.6],[25,104,0]],2.3),2);
-  musculo("triceps",huso([[16.5,137,-4],[20,127,-5],[22,117,-4.6],[22,108.5,-4]],2.5),2);
   musculo("flexores",huso([[21,109,0],[23.6,101,1.8],[25.8,91,2],[27,82,2]],2),2);
   musculo("extensores",huso([[26,109.5,-2],[27.2,101,-2],[27.8,91,-1],[28,82,-.6]],1.7),2);
   musculo("gluteomedio",abanico([[5,106,-8],[11,109.5,-5],[15,105,2]],[[15,90,-3],[16.3,90,-1],[15.5,89,1]],1.6),1);
@@ -340,6 +416,17 @@ function construirModelo(){
   musculo("tibial",huso([[11,43,1.6],[11.3,33,2.8],[10,20,2],[7.5,6,3]],1.5),2);
   musculo("soleo",huso([[11,40,-3],[10.6,30,-3.6],[9.8,18,-3],[9.6,5,-5]],2.4),1);
   musculo("gemelos",unir(huso([[11.5,50,-3],[12.2,38,-5.4],[10.5,24,-3.8],[9.8,5,-5.6]],2.1),huso([[8,50,-3],[7.4,37,-5.6],[9,24,-3.8],[9.8,5,-5.6]],2.3)),2);
+
+  /* Aponeurosis del cráneo, ojos, nariz y orejas (solo cuerpo muscular) */
+  const GAL=[.84,.76,.68];
+  const extraM=(clave,tipo,geo,es,color)=>parte(clave,tipo,"cabeza",geo,es,es,color,2);
+  extraM("galea","adorno",cara([[[-4.8,169.5,2.4],[-3,171.3,2.8],[0,172,3],[3,171.3,2.8],[4.8,169.5,2.4]],[[-5.8,171,-2],[-3.2,173,-2],[0,173.5,-2],[3.2,173,-2],[5.8,171,-2]],[[-5.6,166,-7],[-3,166.6,-9.4],[0,167,-10],[3,166.6,-9.4],[5.6,166,-7]]],{g:.12,off:.05,nf:12,surco:.1,tend:[.99,1]}),"Aponeurosis epicraneal",GAL);
+  [1,-1].forEach(s=>{
+    extraM("ojo","adorno",mallar([elip([s*2.5,160.85,6.45],[1.32,1.1,1.25])],{h:.14,fino:true}),"Ojo",[.93,.93,.95]);
+    extraM("iris","adorno",mallar([elip([s*2.45,160.85,7.62],[.47,.47,.16])],{h:.07,fino:true}),"Iris",[.18,.40,.62]);
+    extraM("oreja","adorno",mallar([cv([[s*6.6,160.6,-1],[s*7.4,160,-2.6],[s*7.5,158,-3],[s*6.9,156,-2],[s*6.5,155.8,-1]],[.35,.45,.45,.4,.45],6),elip([s*6.7,158,-2.2],[.25,1.8,1.2])],{h:.17,k:.4,fino:true,resta:[elip([s*7.2,158,-1.8],[.45,.8,.55])]}),"Oreja",[.78,.55,.47]);
+  });
+  extraM("narizc","adorno",mallar([cv([[0,159.6,8.55],[0,157.9,9.35],[0,156.9,8.6]],[.28,.52,.3]),...[-1,1].map(s=>elip([s*.72,157.25,8.35],[.55,.45,.6])),...[-1,1].flatMap(s=>lamina([[s*.1,159.5,8.6],[s*1,157.6,7.7],[0,157.8,9.3]],.15))],{h:.12,k:.4,fino:true,resta:[-1,1].map(s=>elip([s*.45,156.75,8.6],[.25,.3,.4]))}),"Cartílagos nasales",[.80,.70,.66]);
 
   /* Grupos según los apuntes de clase */
   partes.forEach(p=>{
@@ -353,8 +440,8 @@ function construirModelo(){
   /* Los tres cuerpos completos */
   const MODELOS=[
     {id:"musculos",titulo:"CUERPO MUSCULAR",sub:"Todos los músculos",f:p=>true,capas:2},
-    {id:"huesos",titulo:"ESQUELETO",sub:"Información de cada hueso",f:p=>p.tipo!=="musculo",capas:0},
-    {id:"componentes",titulo:"COMPONENTES ÓSEOS",sub:"Partes de cada hueso",f:p=>p.tipo!=="musculo",capas:0}
+    {id:"huesos",titulo:"ESQUELETO",sub:"Reparos y fisiología de cada hueso",f:p=>p.tipo!=="musculo"&&p.tipo!=="adorno",capas:0},
+    {id:"componentes",titulo:"ARTICULACIONES",sub:"Componentes de huesos y articulaciones",f:p=>p.tipo!=="musculo"&&p.tipo!=="adorno",capas:0}
   ];
   return {partes,MODELOS};
 }
