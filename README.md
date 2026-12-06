@@ -29,3 +29,10 @@ El modelo 3D es una representación propia con fines educativos.
 - Círculos de marcadores mucho más pequeños, sin borde.
 - Panel de componentes más alto.
 - Esqueleto del inicio sin ojos ni orejas (igual que el óseo) y cráneo rehecho (órbitas, apertura nasal, mentón y dientes) tomando como referencia una imagen real.
+
+## Versión 6 (diseño del sistema muscular)
+- Capa de fascia crema bajo los músculos (zonas blancas entre ellos: línea alba, fascia lumbar, tendones, cabeza, rodillas).
+- Músculos más gruesos y de color salmón-rojo; glúteos y piernas más llenos.
+- Ojos cerrados (párpados con línea de cierre) en el cuerpo muscular.
+- Corregidas las zonas negras (normales invertidas) en abdomen y cara.
+- En el modelo muscular los huesos quedan ocultos por defecto (se pueden activar en Filtrar).

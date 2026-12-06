@@ -17,7 +17,7 @@ class Visor3D {
         return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),
                    mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
       void main(){if(plano>.5){gl_FragColor=vec4(color,1.);return;}
-        vec3 n=normalize(vn);vec3 c=color;float ao=1.,brillo=.12,pot=22.;
+        vec3 n=normalize(vn);if(tipo>.5&&n.z<0.)n=-n;vec3 c=color;float ao=1.,brillo=.12,pot=22.;
         if(tipo>.5){ /* músculo: fascículos marcados, fibras y tendones blancos */
           float f=ve.x*12.566+ruido(vp*1.3)*2.2;
           float fib=sin(f)*.5+sin(f*2.7+vp.y*.4)*.3;
@@ -26,7 +26,7 @@ class Visor3D {
           c*=.82+.3*fib+.2*(ruido(vp*vec3(3.,.5,3.))-.5);
           c=mix(c,c*vec3(1.22,1.1,1.1)+vec3(.05,0.,0.),smoothstep(.25,.9,ve.y)*(1.-smoothstep(.55,.95,ve.y))*.35);
           c*=1.-.34*hendidura*(1.-ten);
-          if(sel<.5)c=mix(c,vec3(.93,.88,.8)*(.93+.13*fib),ten);
+          if(sel<.5)c=mix(c,(tipo>1.5?color:vec3(.93,.88,.8))*(.93+.13*fib),ten);
           brillo=.34;pot=30.;
         }else{ /* hueso: manchas, poros y sombra en hendiduras */
           ao=ve.x;
@@ -154,7 +154,7 @@ class Visor3D {
       let col=p.color;const s=e.sel.has(p.id);
       if(seleccion)col=[(p.id&255)/255,(p.id>>8)/255,0];else if(s&&!natural)col=p.tipo==="musculo"?[1,.46,.30]:[.52,.82,1];
       else if(e.apoyo.has(p.id))col=[col[0]*.78,col[1]*.78,col[2]*.78];
-      colocarPieza(p);gl.uniform3fv(L.color,col);gl.uniform1f(L.alfa,alfa);gl.uniform1f(L.tipo,p.tipo==="musculo"?1:0);gl.uniform1f(L.sel,s&&!natural?1:0);
+      colocarPieza(p);gl.uniform3fv(L.color,col);gl.uniform1f(L.alfa,alfa);gl.uniform1f(L.tipo,p.tipo==="musculo"?1:p.tipo==="fascia"?2:0);gl.uniform1f(L.sel,s&&!natural?1:0);
       gl.drawElements(gl.TRIANGLES,p.n,gl.UNSIGNED_INT,0);
     };
     const I=[1,0,0,0,1,0,0,0,1],O=this.obj,T=new Float32Array([O[0],O[3],O[6],O[1],O[4],O[7],O[2],O[5],O[8]]);

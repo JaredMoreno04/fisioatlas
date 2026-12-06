@@ -45,7 +45,7 @@ function construirModelo(){
   const unir=(...ms)=>{const r={pos:[],idx:[],nor:[],ext:[]};ms.forEach(m=>{const o=r.pos.length;r.pos.push(...m.pos);r.nor.push(...m.nor);r.ext.push(...m.ext);m.idx.forEach(i=>r.idx.push(i+o))});return r};
 
   const partes=[];
-  const HUESO=[.83,.76,.62],CART=[.66,.73,.76],LIG=[.80,.80,.74],MUS=[.74,.17,.15];
+  const HUESO=[.83,.76,.62],CART=[.66,.73,.76],LIG=[.80,.80,.74],MUS=[.80,.31,.23],FASCIA=[.93,.87,.77];
   function parte(clave,tipo,region,geo,es,en,color,capa=0,marcas=[]){partes.push({id:partes.length+1,clave,tipo,region,geo,es,en,color,capa,marcas})}
   function hueso(clave,region,geo,es,en,marcas){const d=HUESOS[clave];parte(clave,"hueso",region,geo,es||d.es,en||d.en,HUESO,0,marcas)}
   const refl=ms=>ms.map(([n,p])=>[n,[-p[0],p[1],p[2]]]);
@@ -55,8 +55,9 @@ function construirModelo(){
     hueso(clave,region,espejo(geo),`${es}, derech${gen}`,`${en}, right`,refl(marcas));
   }
   function musculo(clave,geo,capa){
-    const d=MUSCULOS[clave];
-    [[geo,"izq.","left"],[espejo(geo),"der.","right"]].forEach(([g,l,e])=>parte(clave,"musculo",d.region,g,`${d.es} (${l})`,`${d.en} (${e})`,capa===1?[.54,.14,.13]:MUS,capa));
+    const d=MUSCULOS[clave];let gr={inferior:1.25,superior:1.0,tronco:.55,cabeza:.12}[d.region]||.5;if(clave==='gluteomayor')gr=1.9;else if(clave==='gluteomedio')gr=1.6;
+    geo={pos:geo.pos.map((q,i)=>[q[0]+geo.nor[i][0]*gr,q[1]+geo.nor[i][1]*gr,q[2]+geo.nor[i][2]*gr]),nor:geo.nor,ext:geo.ext,idx:geo.idx};
+    [[geo,"izq.","left"],[espejo(geo),"der.","right"]].forEach(([g,l,e])=>parte(clave,"musculo",d.region,g,`${d.es} (${l})`,`${d.en} (${e})`,capa===1?[.70,.25,.19]:MUS,capa));
   }
   const largo=(p,d,x)=>[["Epífisis proximal",p],["Diáfisis",d],["Epífisis distal",x]];
 
@@ -428,6 +429,25 @@ function construirModelo(){
   });
   extraM("narizc","adorno",mallar([cv([[0,159.6,8.55],[0,157.9,9.35],[0,156.9,8.6]],[.28,.52,.3]),...[-1,1].map(s=>elip([s*.72,157.25,8.35],[.55,.45,.6])),...[-1,1].flatMap(s=>lamina([[s*.1,159.5,8.6],[s*1,157.6,7.7],[0,157.8,9.3]],.15))],{h:.12,k:.4,fino:true,resta:[-1,1].map(s=>elip([s*.45,156.75,8.6],[.25,.3,.4]))}),"Cartílagos nasales",[.80,.70,.66]);
 
+
+  /* FASCIA: capa crema bajo los músculos (aponeurosis, línea alba, fascia lumbar, cabeza, tendones) */
+  {const F=(es,en,geo,color=FASCIA)=>parte("fascia","fascia","tronco",geo,es,en,color,0);
+   F("Fascia del tronco","Trunk fascia",mallar([elip([0,131,-1.5],[14.6,14,9.2]),elip([0,112,-1.5],[12.8,12,8.1]),elip([0,98,-1.5],[13.4,10,7.6]),
+     elip([0,138,-1.5],[15,9,8]),...lados(s=>elip([s*5,93,-7],[4.6,4.6,3.6]))],{h:.7,k:2,fino:false}));
+   F("Fascia del cuello","Neck fascia",mallar([seg([0,153,-3],[0,141,-3],3.5),seg([0,148,-1],[0,141,1],2.9),elip([0,143,-2],[8.5,3.2,6])],{h:.35,k:1.2}));
+   F("Fascia de la cabeza","Head fascia",mallar([...craneoBase.map(x=>x),...lados(s=>seg([s*5,157.3,.6],[s*3.5,152.4,4.6],2.1)),elip([0,152.4,5.6],[3.7,2.2,3.2])],{h:.32,k:1.4,fino:true}));
+   const brazo=mallar([seg([17.4,138,-1],[24.3,107.3,-1.2],3.9,3.2),seg([24.3,107.3,-1.2],[27.4,81.4,1.2],3,1.7),elip([18,138,-1],[5.4,5,5.4]),
+     seg([27.4,81.4,1.2],[29,72.5,1.6],2.5,1.5),elip([24.3,107.3,-1.2],[2.5,2.5,2.5])],{h:.55,k:1.2});
+   F("Fascia del brazo izquierdo","Left arm fascia",brazo);F("Fascia del brazo derecho","Right arm fascia",espejo(brazo));
+   const pierna=mallar([seg([10.6,91.8,.8],[9.9,46.6,.4],5.6,3.9),seg([9.9,46.6,.4],[9.6,7,.4],3.2,1.6),elip([9.9,46.6,.4],[3.3,2.8,3.3]),
+     seg([9.6,6.6,.4],[9.8,3.2,8.6],2.8,1.8),elip([10.3,3,3],[3.2,2.6,5.6])],{h:.55,k:1.2});
+   F("Fascia de la pierna izquierda","Left leg fascia",pierna);F("Fascia de la pierna derecha","Right leg fascia",espejo(pierna));
+   /* ojos cerrados: párpado y línea de cierre */
+   [1,-1].forEach(s=>{
+     F("Párpado","Eyelid",mallar([elip([s*2.85,160.6,7.2],[1.9,1.35,1.5])],{h:.13,fino:true}),[.88,.66,.58]);
+     F("Línea del párpado","Eyelid line",mallar([cv([[s*1.15,160.5,8.15],[s*2.85,160.12,8.78],[s*4.55,160.5,8.15]],[.1,.17,.1],6)],{h:.07,fino:true}),[.36,.16,.13]);
+   });
+  }
   /* Grupos según los apuntes de clase */
   partes.forEach(p=>{
     if(p.ficha)return;
@@ -440,8 +460,8 @@ function construirModelo(){
   /* Los tres cuerpos completos */
   const MODELOS=[
     {id:"musculos",titulo:"CUERPO MUSCULAR",sub:"Todos los músculos",f:p=>true,capas:2},
-    {id:"huesos",titulo:"ESQUELETO",sub:"Reparos y fisiología de cada hueso",f:p=>p.tipo!=="musculo"&&p.tipo!=="adorno",capas:0},
-    {id:"componentes",titulo:"ARTICULACIONES",sub:"Componentes de huesos y articulaciones",f:p=>p.tipo!=="musculo"&&p.tipo!=="adorno",capas:0}
+    {id:"huesos",titulo:"ESQUELETO",sub:"Reparos y fisiología de cada hueso",f:p=>p.tipo!=="musculo"&&p.tipo!=="adorno"&&p.tipo!=="fascia",capas:0},
+    {id:"componentes",titulo:"ARTICULACIONES",sub:"Componentes de huesos y articulaciones",f:p=>p.tipo!=="musculo"&&p.tipo!=="adorno"&&p.tipo!=="fascia",capas:0}
   ];
   return {partes,MODELOS};
 }

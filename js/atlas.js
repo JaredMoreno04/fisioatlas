@@ -11,7 +11,7 @@ const ART_CLAVES={atm:["craneo","mandibula"],hombro:["escapula","humero","clavic
 const FIS_ICO={"sost":"support","prote":"shield","movim":"activity","hombr":"activity","homeo":"mineral","produ":"drop","almac":"battery"};
 
 let S;
-const nuevo=()=>({sel:[],ocultas:[],aislar:false,transp:false,capas:modelo.capas,apoyo:true,filtro:{hueso:true,cartilago:true,ligamento:true,musculo:true}});
+const nuevo=()=>({sel:[],ocultas:[],aislar:false,transp:false,capas:modelo.capas,apoyo:false,filtro:{fascia:true,hueso:true,cartilago:true,ligamento:true,musculo:true}});
 function cambiar(fn){const s=structuredClone(S);fn(s);S=s;historial=historial.slice(0,paso+1);historial.push(s);paso++;pintar()}
 const esMusculos=()=>modelo.id==="musculos", esComp=()=>modelo.id==="componentes", esOseo=()=>modelo.id==="huesos";
 let soltado="";
@@ -29,6 +29,7 @@ function visibles(){
     if(!S.filtro[t]||S.ocultas.includes(p.id))return false;
     if(S.aislar)return S.sel.includes(p.id);
     if(esMusculos()){
+      if(p.tipo==="fascia")return true;
       if(p.tipo==="musculo")return S.capas===2?true:p.capa===1;
       return S.apoyo&&p.tipo!=="ligamento";
     }
@@ -39,7 +40,7 @@ function pintar(){
   const vis=visibles(), fantasma=S.sel.length&&!quiz;
   visor.alfaTenue=fantasma?(esMusculos()?.1:esOseo()?.11:.08):.2;
   visor.estado={visibles:new Set(vis.map(p=>p.id)),sel:new Set(S.sel),transparente:S.transp||!!fantasma,natural:!!fantasma,
-    apoyo:new Set(esMusculos()?vis.filter(p=>p.tipo!=="musculo").map(p=>p.id):[])};
+    apoyo:new Set(esMusculos()?vis.filter(p=>p.tipo!=="musculo"&&p.tipo!=="fascia").map(p=>p.id):[])};
   const u=S.sel.length?principal():null;
   $("#nombre").classList.toggle("d-none",!u||!!quiz);
   if(u){$("#nombre b").textContent=titulo(u)+(multi&&S.sel.length>1?` (+${S.sel.length-1})`:"");
