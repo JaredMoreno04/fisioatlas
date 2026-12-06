@@ -17,6 +17,15 @@ Object.assign(MUSCULOS,{
   extdedos:{es:"Extensor largo de los dedos",en:"Extensor digitorum longus",region:"inferior",accion:"Extensión de los dedos y dorsiflexión",ejercicio:"Elevar los dedos del pie, 3 × 15"}
 });
 Object.assign(MUSCULOS,{
+  tenar:{es:"Eminencia tenar",en:"Thenar eminence",region:"superior",accion:"Abducción, flexión y oposición del pulgar",ejercicio:"Oposición del pulgar con banda elástica, 3 × 12"},
+  hipotenar:{es:"Eminencia hipotenar",en:"Hypothenar eminence",region:"superior",accion:"Abducción, flexión y oposición del meñique",ejercicio:"Abrir el meñique contra una liga, 3 × 12"},
+  interoseos:{es:"Interóseos de la mano",en:"Interossei of the hand",region:"superior",accion:"Abducción y aducción de los dedos; flexión de las articulaciones metacarpofalángicas",ejercicio:"Abrir y cerrar los dedos contra una liga, 3 × 15"},
+  abd_hallux:{es:"Abductor del dedo gordo",en:"Abductor hallucis",region:"inferior",accion:"Abducción y flexión del dedo gordo; sostiene el arco medial",ejercicio:"Pie corto (acortar el pie sin encoger los dedos), 3 × 10"},
+  abd_quinto:{es:"Abductor del dedo pequeño",en:"Abductor digiti minimi (foot)",region:"inferior",accion:"Abducción y flexión del 5.º dedo; sostiene el arco lateral",ejercicio:"Separar el 5.º dedo con una liga, 3 × 12"},
+  ext_corto:{es:"Extensor corto de los dedos",en:"Extensor digitorum brevis",region:"inferior",accion:"Extensión de los dedos del pie",ejercicio:"Elevar los dedos sin despegar el talón, 3 × 15"},
+  interoseos_pie:{es:"Interóseos del pie",en:"Interossei of the foot",region:"inferior",accion:"Abducción y aducción de los dedos del pie; flexión de las articulaciones metatarsofalángicas",ejercicio:"Separar y juntar los dedos del pie, 3 × 15"}
+});
+Object.assign(MUSCULOS,{
   occipital:{es:"Occipital (vientre posterior)",en:"Occipitalis",region:"cabeza",accion:"Tracciona hacia atrás el cuero cabelludo",ejercicio:"Elevar cejas y llevar el cuero cabelludo atrás, 3 s × 10"},
   procero:{es:"Prócer",en:"Procerus",region:"cabeza",accion:"Arruga la piel entre las cejas",ejercicio:"Fruncir el puente nasal, 3 s × 10"},
   nasal:{es:"Nasal",en:"Nasalis",region:"cabeza",accion:"Comprime y dilata las fosas nasales",ejercicio:"Abrir y cerrar las narinas, 3 s × 10"},

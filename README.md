@@ -36,3 +36,8 @@ El modelo 3D es una representación propia con fines educativos.
 - Ojos cerrados (párpados con línea de cierre) en el cuerpo muscular.
 - Corregidas las zonas negras (normales invertidas) en abdomen y cara.
 - En el modelo muscular los huesos quedan ocultos por defecto (se pueden activar en Filtrar).
+
+## Versión 7
+- Manos y pies completos en el cuerpo muscular (dedos, fascia, retináculos de muñeca y tobillo).
+- Nuevos músculos clicables con información, ejercicio, zoom y desprendimiento: eminencia tenar, eminencia hipotenar, interóseos de la mano, abductor del dedo gordo, abductor del dedo pequeño, extensor corto de los dedos e interóseos del pie.
+- Imágenes de las tarjetas de inicio (img/musculos.png, huesos.png, componentes.png) regeneradas con los modelos actuales.

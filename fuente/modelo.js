@@ -55,7 +55,7 @@ function construirModelo(){
     hueso(clave,region,espejo(geo),`${es}, derech${gen}`,`${en}, right`,refl(marcas));
   }
   function musculo(clave,geo,capa){
-    const d=MUSCULOS[clave];let gr={inferior:1.25,superior:1.0,tronco:.55,cabeza:.12}[d.region]||.5;if(clave==='gluteomayor')gr=1.9;else if(clave==='gluteomedio')gr=1.6;
+    const d=MUSCULOS[clave];let gr={inferior:1.25,superior:1.0,tronco:.55,cabeza:.12}[d.region]||.5;if(['tenar','hipotenar','interoseos','abd_hallux','abd_quinto','ext_corto','interoseos_pie'].includes(clave))gr=.18;else if(clave==='gluteomayor')gr=1.9;else if(clave==='gluteomedio')gr=1.6;
     geo={pos:geo.pos.map((q,i)=>[q[0]+geo.nor[i][0]*gr,q[1]+geo.nor[i][1]*gr,q[2]+geo.nor[i][2]*gr]),nor:geo.nor,ext:geo.ext,idx:geo.idx};
     [[geo,"izq.","left"],[espejo(geo),"der.","right"]].forEach(([g,l,e])=>parte(clave,"musculo",d.region,g,`${d.es} (${l})`,`${d.en} (${e})`,capa===1?[.70,.25,.19]:MUS,capa));
   }
@@ -414,6 +414,15 @@ function construirModelo(){
   musculo("cuadriceps",unir(huso([[11.5,99,4],[12.3,84,6],[11,67,5.6],[9.8,50.5,4.2]],2.8),huso([[15.5,87,0],[16,75,2],[13.5,60,2.4],[11,50,3.4]],2.6),huso([[11,80,2],[8,67,3.5],[7.4,56,3],[8.8,50,3.4]],2.2)),2);
   musculo("aductores",huso([[3,89,3],[6.5,80,1],[8.8,68,0],[8,50,-1]],2.8,.8),1);
   musculo("isquios",unir(huso([[6,86,-4],[13,72,-4],[13.5,58,-3.5],[13,44,-2.6]],2.4),huso([[5.5,86,-4],[7.8,72,-5],[7,58,-4],[8,43,-2]],2.3)),2);
+  /* Mano */
+  musculo("tenar",huso([[27.4,80.2,2.1],[29.4,78,2.7],[31,74.8,2.9]],1.05,.7),2);
+  musculo("hipotenar",huso([[25.6,80,2.1],[25.1,77.2,2.2],[25.1,74,2],[25.2,73,1.8]],.75,.7),2);
+  musculo("interoseos",unir(...[29.3,28.2,27,25.9].map((x,i)=>huso([[x,79.2,-.2],[x-.1,75.8,-.3],[x-.2-i*.05,72.6,-.1]],.36,.7))),1);
+  /* Pie */
+  musculo("abd_hallux",huso([[8.1,3.2,-4.4],[7.1,2.5,-.2],[6.5,1.9,5.2],[6.6,1.4,9.4]],1.25,.55),2);
+  musculo("abd_quinto",huso([[11.9,2.4,-4.3],[13.4,1.7,1],[13.9,1.4,6.2]],.95,.6),2);
+  musculo("ext_corto",huso([[11.8,6.4,1.4],[10.6,5.4,5],[9.4,3.9,9.2]],1,.5),2);
+  musculo("interoseos_pie",unir(...[7.9,9.1,10.3,11.5].map((x,i)=>huso([[x,5.2-i*.3,4.6],[x-.05,3.8-i*.2,8.6],[x-.1,2.6,11.6-i*.4]],.38,.7))),1);
   musculo("tibial",huso([[11,43,1.6],[11.3,33,2.8],[10,20,2],[7.5,6,3]],1.5),2);
   musculo("soleo",huso([[11,40,-3],[10.6,30,-3.6],[9.8,18,-3],[9.6,5,-5]],2.4),1);
   musculo("gemelos",unir(huso([[11.5,50,-3],[12.2,38,-5.4],[10.5,24,-3.8],[9.8,5,-5.6]],2.1),huso([[8,50,-3],[7.4,37,-5.6],[9,24,-3.8],[9.8,5,-5.6]],2.3)),2);
@@ -437,11 +446,31 @@ function construirModelo(){
    F("Fascia del cuello","Neck fascia",mallar([seg([0,153,-3],[0,141,-3],3.5),seg([0,148,-1],[0,141,1],2.9),elip([0,143,-2],[8.5,3.2,6])],{h:.35,k:1.2}));
    F("Fascia de la cabeza","Head fascia",mallar([...craneoBase.map(x=>x),...lados(s=>seg([s*5,157.3,.6],[s*3.5,152.4,4.6],2.1)),elip([0,152.4,5.6],[3.7,2.2,3.2])],{h:.32,k:1.4,fino:true}));
    const brazo=mallar([seg([17.4,138,-1],[24.3,107.3,-1.2],3.9,3.2),seg([24.3,107.3,-1.2],[27.4,81.4,1.2],3,1.7),elip([18,138,-1],[5.4,5,5.4]),
-     seg([27.4,81.4,1.2],[29,72.5,1.6],2.5,1.5),elip([24.3,107.3,-1.2],[2.5,2.5,2.5])],{h:.55,k:1.2});
+     elip([24.3,107.3,-1.2],[2.5,2.5,2.5])],{h:.55,k:1.2});
    F("Fascia del brazo izquierdo","Left arm fascia",brazo);F("Fascia del brazo derecho","Right arm fascia",espejo(brazo));
    const pierna=mallar([seg([10.6,91.8,.8],[9.9,46.6,.4],5.6,3.9),seg([9.9,46.6,.4],[9.6,7,.4],3.2,1.6),elip([9.9,46.6,.4],[3.3,2.8,3.3]),
-     seg([9.6,6.6,.4],[9.8,3.2,8.6],2.8,1.8),elip([10.3,3,3],[3.2,2.6,5.6])],{h:.55,k:1.2});
+     elip([9.7,6.2,.4],[2.5,1.4,2.4])],{h:.55,k:1.2});
    F("Fascia de la pierna izquierda","Left leg fascia",pierna);F("Fascia de la pierna derecha","Right leg fascia",espejo(pierna));
+   const mF=[],fa=(a,b,r)=>{r*=1.65;mF.push(seg(a,b,r*.62,r*.55),elip(a,[r,r*.78,r*.85]),elip(b,[r*.86,r*.7,r*.75]))};
+   [[31.9,75,3.1],[30,72.7,1.4],[28.4,72.2,1.2],[26.8,72.6,1],[25.3,73.3,.8]].forEach((q,i)=>{
+     fa([[29.9,79.4,1],[28.9,79.2,.9],[27.8,79.2,.9],[26.7,79.3,.9],[25.6,79.3,.8]][i],q,.58);
+     let a=[q[0]+(i?0:.25),q[1]-.9,q[2]+(i?0:.1)];
+     (i?[3,2.1,1.3]:[2.6,1.7]).forEach((l,j)=>{const b=[a[0]+(i?(i<2?.18:i>2?-.05:.05):.6),a[1]-l,a[2]+.18];fa(a,b,.46-j*.06);a=[b[0],b[1]-.62,b[2]+.05]});});
+   mF.push(elip([27.7,77,1.1],[3.1,3.9,1.5]),elip([27.2,81.3,1],[2.5,1.4,1.6]),elip([30,77,1.4],[1.6,2.6,1.2]));
+   const mano=mallar(mF,{h:.2,k:.5});
+   F("Mano izquierda (fascia)","Left hand fascia",mano);F("Mano derecha (fascia)","Right hand fascia",espejo(mano));
+   const pF=[],hF=(a,b,r)=>{r*=1.4;pF.push(seg(a,b,r*.6,r*.52),elip(a,[r,r*.85,r*.8]),elip(b,[r*.88,r*.75,r*.7]))};
+   [7,8.8,10.2,11.5,12.8].forEach((x,i)=>{const fin=[6.5+i*1.85,1.35,13.4-i*.95];
+     hF([x,3.4-i*.22,7],fin,i?.62:1);let a=[fin[0]+i*.03,1.2,fin[2]+(i?.9:1.25)];
+     (i?[1.4,.7,.5]:[2.3,1.4]).forEach(l=>{const b=[a[0]+i*.07,Math.max(.75,a[1]-.12),a[2]+l];hF(a,b,i?.43:.78);a=[b[0],b[1],b[2]+.55]})});
+   pF.push(elip([9.8,3.3,.8],[3.5,2.7,6.2]),elip([9.7,3.1,-4.3],[2.8,2.9,2.6]),elip([9.9,5.2,-.6],[3,2.2,3]));
+   const pie=mallar(pF,{h:.22,k:.5});
+   F("Pie izquierdo (fascia)","Left foot fascia",pie);F("Pie derecho (fascia)","Right foot fascia",espejo(pie));
+   /* retináculos (bandas blancas de muñeca y tobillo) */
+   const rm=mallar([elip([26.9,81.3,1],[2.9,.5,2.2])],{h:.12,fino:true,resta:[elip([26.9,81.3,1],[2.3,2,1.7])]});
+   F("Retináculo de la muñeca","Wrist retinaculum",rm);F("Retináculo de la muñeca","Wrist retinaculum",espejo(rm));
+   const ra=mallar([elip([9.9,7.8,.3],[3.9,.6,3.4])],{h:.12,fino:true,resta:[elip([9.9,7.8,.3],[3.2,2.2,2.7])]});
+   F("Retináculo del tobillo","Ankle retinaculum",ra);F("Retináculo del tobillo","Ankle retinaculum",espejo(ra));
    /* ojos cerrados: párpado y línea de cierre */
    [1,-1].forEach(s=>{
      F("Párpado","Eyelid",mallar([elip([s*2.85,160.6,7.2],[1.9,1.35,1.5])],{h:.13,fino:true}),[.88,.66,.58]);
