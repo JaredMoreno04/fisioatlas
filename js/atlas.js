@@ -44,7 +44,8 @@ function pintar(){
   $("#nombre").classList.toggle("d-none",!u||!!quiz);
   if(u){$("#nombre b").textContent=titulo(u)+(multi&&S.sel.length>1?` (+${S.sel.length-1})`:"");
     $("#nombre small").textContent=esOseo()?FICHAS[u.ficha].titulo:esMusculos()?REGIONES[MUSCULOS[u.clave].region]:idioma==="es"?(u.ne||u.en):(u.nc||u.es)}
-  $(".capas").classList.toggle("apagado",!esMusculos());
+  $(".capas").classList.toggle("d-none",!esMusculos());$(".controles").classList.toggle("sin-capas",!esMusculos());
+  $("#panel").dataset.m=modelo.id;
   $("#capa").textContent=S.capas;
   $("#menos").disabled=!esMusculos()||S.capas===1;$("#mas").disabled=!esMusculos()||S.capas===2;
   if(esOseo())multi=false;

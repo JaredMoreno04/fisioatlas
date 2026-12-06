@@ -146,6 +146,9 @@ body[data-fondo=celeste] #visor{background:radial-gradient(ellipse at 50% 38%,#f
 .capas div{display:flex;align-items:center;gap:.5rem}
 .capas button{width:30px;height:30px;border-radius:10px;border:1px solid var(--borde);background:rgba(63,211,255,.08);color:var(--texto);display:grid;place-items:center}
 .capas.apagado{opacity:.35}
+.controles.sin-capas{grid-template-columns:repeat(3,1fr)}
+@media(min-width:701px){.controles.sin-capas{grid-template-columns:repeat(6,1fr)}.abajo:has(.sin-capas){width:min(660px,calc(100% - 1rem))}}
+#panel[data-m=componentes]{max-height:calc(100% - 6.6rem);top:4.2rem}
 .accion{background:rgba(0,0,0,.18);border:1px solid transparent;color:var(--texto);border-radius:15px;padding:.35rem .2rem;line-height:1.1;min-width:0;transition:.2s}
 .accion:hover:not(:disabled){border-color:var(--borde);background:rgba(63,211,255,.1)}
 .accion span{display:grid;place-items:center;margin-bottom:.15rem}.accion small{font-size:.7rem;color:var(--suave)}
@@ -165,10 +168,10 @@ body[data-fondo=celeste] #visor{background:radial-gradient(ellipse at 50% 38%,#f
 
 /* ===== Marcadores circulares sobre el modelo ===== */
 #marcas{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
-.marca{position:absolute;left:0;top:0;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;pointer-events:auto;cursor:pointer;border:2.5px solid #fff;background:var(--ac1);color:#fff;font:800 12px Inter,sans-serif;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(63,211,255,.7),0 3px 10px rgba(0,0,0,.45);animation:pulso 2s infinite;padding:0;transition:opacity .2s,background .2s;will-change:transform}
-.marca.art{background:#fff;color:var(--ac1);border-color:var(--ac1);width:34px;height:34px;margin:-17px 0 0 -17px}
-.marca.art::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--ac1)}
-.marca.on{background:var(--ac2);color:var(--on);animation:none;box-shadow:0 0 0 6px rgba(63,211,255,.35)}
+.marca{position:absolute;left:0;top:0;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border-radius:50%;pointer-events:auto;cursor:pointer;border:0;background:var(--ac1);color:#fff;font:700 9px/1 Inter,sans-serif;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(63,211,255,.7),0 1px 4px rgba(0,0,0,.5);animation:pulso 2s infinite;padding:0;transition:opacity .2s,background .2s;will-change:transform}
+.marca:hover{background:var(--ac2);color:var(--on)}
+.marca.art{background:var(--ac1);width:11px;height:11px;margin:-5.5px 0 0 -5.5px}
+.marca.on{background:var(--ac2);color:var(--on);animation:none;box-shadow:0 0 0 4px rgba(63,211,255,.35)}
 .marca.atras{opacity:.3}
 @keyframes pulso{70%{box-shadow:0 0 0 12px rgba(63,211,255,0),0 3px 10px rgba(0,0,0,.45)}100%{box-shadow:0 0 0 0 rgba(63,211,255,0),0 3px 10px rgba(0,0,0,.45)}}
 #tip{position:absolute;z-index:9;width:min(290px,calc(100% - 1rem));background:var(--solida);border:1px solid var(--ac2);border-radius:16px;padding:.8rem .95rem;box-shadow:0 14px 40px rgba(0,8,30,.55);animation:entra .2s ease;font-size:.9rem}
@@ -230,3 +233,4 @@ body[data-fondo=celeste] #visor{background:radial-gradient(ellipse at 50% 38%,#f
 .bu{fill:#4fe3c1;stroke:#1fae94;stroke-width:1.5;opacity:.92}
 .mn{fill:#b9a8ff;stroke:#8472e0;stroke-width:1.5}
 .td{fill:none;stroke:#ff8f85;stroke-width:9;stroke-linecap:round}
+.marca::before{content:"";position:absolute;inset:-8px;border-radius:50%}

@@ -82,8 +82,8 @@ function construirModelo(){
   ];
   const huecos=[
     elip([0,165,-1.3],[6.05,5.55,7.35]),elip([0,166,2],[5.2,4.2,4.5]),elip([0,161.8,-3.8],[4.8,3.9,4.1]),
-    ...lados(s=>elip([s*2.6,160.65,8],[1.85,1.65,2.8])),...lados(s=>elip([s*2.15,160.75,5],[1.3,1.25,2.4])),...lados(s=>seg([s*2,160.9,4.4],[s*1,161.2,1.5],.55,.25)),
-    elip([0,157.55,7.6],[.72,1.2,3.4]),elip([0,156.95,7.8],[1.12,.75,3.2]),elip([0,157.5,3.6],[1.25,1.75,3]),
+    ...lados(s=>elip([s*2.85,160.6,8],[2.15,1.9,2.9])),...lados(s=>elip([s*2.4,160.7,5],[1.6,1.5,2.5])),...lados(s=>seg([s*2,160.9,4.4],[s*1,161.2,1.5],.55,.25)),
+    elip([0,157.9,7.6],[.85,1.5,3.4]),elip([0,156.7,7.8],[1.45,1,3.2]),elip([0,157.5,3.6],[1.25,1.75,3]),
     ...lados(s=>elip([s*7.1,161.3,1.6],[1.35,2.5,2.8])),
     ...lados(s=>elip([s*5.75,157.9,.9],[1.15,.85,1.9])),
     ...lados(s=>seg([s*7,158,-1.4],[s*4.6,158.2,-1.5],.48,.4)),
@@ -107,13 +107,13 @@ function construirModelo(){
   ];
   const region=n=>{const k=REG.findIndex(q=>q[0]===n),f=REG[k][1],antes=REG.slice(0,k).map(q=>q[1]);
     return (x,y,z)=>{const w=zig(x,y,z),a=x+w*.35,b=y+w,c=z+w;let d=f(a,b,c);for(const g of antes){const v=-g(a,b,c);if(v>d)d=v}return d+.035}};
-  const nasal=s=>lamina([[s*.06,162.5,7.95],[s*.72,162.35,7.75],[s*1.08,159.7,8.1],[s*.07,159.35,8.75]],.2);
+  const nasal=s=>lamina([[s*.06,162.2,7.95],[s*.6,162.1,7.75],[s*.85,160,8.1],[s*.07,159.8,8.7]],.17);
   const huecoNasal=lados(s=>nasal(s)).flat();
   let primero=true;
   function pieza(reg,es,en,ficha,{suma,resta,corta,h=.2,k=1.25,color=HUESO,clave="craneo"}={}){
     const geo=mallar(suma||craneoBase,{resta:resta||[...huecos,...huecoNasal],corta:corta!==undefined?corta:region(reg),h,k:suma?.3:k,fino:true});
     // oscurece el fondo de las órbitas para dar profundidad
-    geo.pos.forEach((q,i)=>{const d=Math.hypot((Math.abs(q[0])-2.35)/1.9,(q[1]-160.7)/1.7);
+    geo.pos.forEach((q,i)=>{const d=Math.hypot((Math.abs(q[0])-2.7)/2.3,(q[1]-160.65)/2.05);
       if(d<1.08&&q[2]>1.5&&q[2]<7.4){const hondo=Math.min(1,(7.4-q[2])/2.2);geo.ext[i]=[geo.ext[i][0]*(1-.72*hondo),0]}});
     parte(clave,"hueso","cabeza",geo,es,en,color,0,primero?MARCAS_CRANEO:[]);primero=false;
     Object.assign(partes.at(-1),{ficha,gf:es,gc:"craneo",nc:"Cráneo",ne:"Skull"});
@@ -148,7 +148,7 @@ function construirModelo(){
   });
   pieza(null,"Vómer","Vomer","cara",{h:.11,corta:null,suma:lamina([[0,158.3,1.5],[0,158.5,3.3],[0,157.4,6.2],[0,155.4,6.6],[0,155.1,3.6],[0,156.6,2.1]],.14),resta:[]});
   [["izquierdo",8,16],["derecho",0,8]].forEach(([l,a,b])=>{
-    parte("craneo","detalle","cabeza",mallar(dientes(154.4,8.05,.34,-.95).slice(a,b),{h:.1,k:.03,fino:true}),`Dientes superiores, lado ${l}`,"Upper teeth",DIENTE);
+    parte("craneo","detalle","cabeza",mallar(dientes(154.4,8.05,.42,-1.3).slice(a,b),{h:.1,k:.03,fino:true}),`Dientes superiores, lado ${l}`,"Upper teeth",DIENTE);
     Object.assign(partes.at(-1),{sigue:[`Maxilar ${l}`],gc:"craneo",nc:"Cráneo",ne:"Skull"});
   });
 
@@ -156,7 +156,7 @@ function construirModelo(){
     ...lados(s=>cv([[s*5,158.2,.6],[s*4.9,155.5,.2],[s*4.6,152.6,.9],[s*3.4,151.5,4],[0,151,7]],[.65,.7,.85,.75,.85])),
     ...lados(s=>lamina([[s*5,157.4,.3],[s*4.7,152.8,.6],[s*4,152.3,3.4],[s*4.5,155.2,2.8],[s*4.8,157.6,2.4]],.32)).flat(),
     cv([[-3.9,152.6,3.6],[-2.2,152.4,6.3],[0,152.2,7.2],[2.2,152.4,6.3],[3.9,152.6,3.6]],[.55,.75,.85,.75,.55]),
-    elip([0,150.9,7.3],[1.7,.9,.8]),cv([[-3.3,153,4.4],[-2,153,6.6],[0,153,7.4],[2,153,6.6],[3.3,153,4.4]],[.42,.4,.42,.4,.42],6)
+    elip([0,151.2,7],[2.7,.8,.9]),cv([[-3.3,153,4.4],[-2,153,6.6],[0,153,7.4],[2,153,6.6],[3.3,153,4.4]],[.42,.4,.42,.4,.42],6)
   ],{h:.17,k:.55,fino:true,resta:[...lados(s=>elip([s*3,152.2,7.1],[.24,.24,.8])),...lados(s=>elip([s*5,154,1.8],[.8,.28,.28]))]}),null,null,
   [["Cóndilo mandibular",[5,158.3,.6]],["Apófisis coronoides",[4.8,157.7,2.5]],["Ángulo mandibular",[4.7,152.4,.7]],["Cuerpo",[3.2,151.4,4.5]],["Agujero mentoniano",[3,152.2,6.6]],["Protuberancia mentoniana",[0,150.7,7.9]]]);
 

@@ -23,3 +23,9 @@ El modelo 3D es una representación propia con fines educativos.
 - Muscular: círculos en las articulaciones que cruza el músculo; panel derecho con ejercicio de fortalecimiento, origen, inserción y composición (js/musculos_info.js). Botón inferior izquierdo: contracción muscular en 8 pasos (js/contraccion.js).
 - Articulaciones: círculos en cada articulación y panel con dibujo y lista de componentes (js/articulaciones.js).
 - El dashboard ya no incluye hueso largo, ejercicios ni contracción: están dentro del atlas 3D.
+
+## Versión 5
+- Se quitó el recuadro de capas musculares en los modelos óseo y componentes (solo existe en el muscular).
+- Círculos de marcadores mucho más pequeños, sin borde.
+- Panel de componentes más alto.
+- Esqueleto del inicio sin ojos ni orejas (igual que el óseo) y cráneo rehecho (órbitas, apertura nasal, mentón y dientes) tomando como referencia una imagen real.
