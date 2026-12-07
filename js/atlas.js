@@ -155,7 +155,7 @@ function abrirArticulacion(k,i){
   panel("art",`<span class="etiqueta">${ic("joint",14)} Articulación</span><h2 class="h5 mt-2">${a.es}</h2>
     <p class="small mb-0"><b>Tipo:</b> ${a.tipo}<br><b>Huesos:</b> ${a.huesos}</p>
     <div class="diagrama">${dibujoArticulacion(a)}</div>
-    <div id="lc">${a.comp.map(([n,d],j)=>`<button class="comp" data-i="${j}"><span class="n">${j+1}</span><span><b>${n}</b><small>${d}</small></span></button>`).join("")}</div>
+    <div id="lc">${a.comp.map(([n,d],j)=>`<button class="comp" data-i="${j}"><span class="n">${j+1}</span><span><b>${n}</b><small>${infoCompTotal(n,d,k)}</small></span></button>`).join("")}</div>
     <div class="bloque"><h3>${ic("activity",15)} Movimientos</h3><p>${a.mov}</p></div>`);
   const marcar=j=>$$("#contenido [data-i]").forEach(e=>e.classList.toggle("on",+e.dataset.i===j));
   $$("#contenido [data-i]").forEach(e=>e.onclick=()=>marcar(+e.dataset.i));marcar(0);
@@ -206,7 +206,7 @@ function panelInfo(){
   }
   const p=S.sel.length?principal():null;
   if(p&&esMusculos())return panelMusculo(p);
-  panel("info",p?`<h2 class="h5">${titulo(p)}</h2><p>${p.tipo==="hueso"?HUESOS[p.clave]?.info||"":p.tipo==="ligamento"?"Ligamento: une hueso con hueso y da estabilidad.":"Cartílago o disco: amortigua y permite movilidad."}</p><p class="small">Toca los círculos de las articulaciones para ver sus componentes.</p>`:"<p>Toca un círculo blanco sobre una articulación para ver sus componentes, o una pieza para desprenderla.</p>");
+  panel("info",p?`<h2 class="h5">${titulo(p)}</h2><p>${p.tipo==="hueso"?HUESOS[p.clave]?.info||"":p.tipo==="ligamento"?(infoComp(titulo(p))||"Ligamento: une hueso con hueso y da estabilidad."):(infoComp(titulo(p))||"Cartílago o disco: amortigua y permite movilidad.")}</p><p class="small">Toca los círculos de las articulaciones para ver sus componentes.</p>`:"<p>Toca un círculo blanco sobre una articulación para ver sus componentes, o una pieza para desprenderla.</p>");
 }
 
 /* ---------- Hoja grande: hueso largo, contracción, articulación sinovial ---------- */
@@ -215,7 +215,7 @@ const HOJAS={
   hueso:["bone","Partes de un hueso largo",el=>montarHuesoLargo(el)],
   contraccion:["bolt","Pasos de la contracción muscular",el=>montarContraccion(el)],
   sinovial:["joint","Componentes de una articulación sinovial",el=>{
-    el.innerHTML=`<div class="dos"><div class="diagrama">${dibujoArticulacion(SINOVIAL_GENERAL)}</div><div id="lc">${SINOVIAL_GENERAL.comp.map(([n,d],j)=>`<button class="comp" data-i="${j}"><span class="n">${j+1}</span><span><b>${n}</b><small>${d}</small></span></button>`).join("")}</div></div>`;
+    el.innerHTML=`<div class="dos"><div class="diagrama">${dibujoArticulacion(SINOVIAL_GENERAL)}</div><div id="lc">${SINOVIAL_GENERAL.comp.map(([n,d],j)=>`<button class="comp" data-i="${j}"><span class="n">${j+1}</span><span><b>${n}</b><small>${infoCompTotal(n,d)}</small></span></button>`).join("")}</div></div>`;
     const m=j=>el.querySelectorAll("[data-i]").forEach(e=>e.classList.toggle("on",+e.dataset.i===j));el.querySelectorAll("[data-i]").forEach(e=>e.onclick=()=>m(+e.dataset.i));m(0)}]
 };
 function abrirHoja(k){
@@ -409,71 +409,86 @@ setTimeout(()=>{
 },60);
 
 /* ---------- Movimientos de las articulaciones (modelo muscular) ---------- */
-const artCorta=k=>k==="cara"?"Cara":ARTIC[k].es.replace(/ \(.*\)/,"").replace("Articulación ","");
+const artCorta=k=>k==="cara"?"Cara":k==="cervical"?"Cuello":ARTIC[k].es.replace(/ \(.*\)/,"").replace("Articulación ","").replace("del ","").replace("de la ","");
 const nombreMov=m=>`${artCorta(m.art)}: ${m.es.toLowerCase()}`;
 const idsMusc=claves=>new Set(visor.partes.filter(p=>p.tipo==="musculo"&&claves.includes(p.clave)).map(p=>p.id));
 function ejDe(m){
-  if(m.ej)return {n:m.ej[0],d:m.ej[1],t:m.ej[2]};
+  if(m.ej)return m.ej;
   const k=m.musc[0],e=MUSCULOS[k].ejercicio,c=e.lastIndexOf(", ");
-  return {n:e.slice(0,c),d:e.slice(c+2),t:MUSC_INFO[k]?.c||""};
+  return {n:e.slice(0,c),d:e.slice(c+2),p:"",x:MUSC_INFO[k]?.c||"",e:""};
 }
+const VISTA_COMPLETA={c:[0,86,0],r:100,vw:LAT};
 function vistaMov(m,modo){
-  const movil=innerWidth<700,v=(modo==="ej"&&m.vistaEj)||m.vista||VISTA_ART[m.art];
+  const movil=innerWidth<700;
   visor.lateral=movil?0:-.2;visor.subir=movil?.37:.04;
-  const r=v[3]*(m.ops?2.1:1.9)+(m.ops?10:0);visor.orientar(0,m.vw??0);visor.ir([v[0],v[1],v[2]],r,r*.8,true);
+  if(modo==="ej"&&m.ops){const v={...VISTA_COMPLETA,...(m.vista||{})};visor.orientar(0,v.vw);visor.ir(v.c,v.r,v.r*.8,true);return}
+  const v=VISTA_ART[m.art],r=v[3]*(m.ops?2.1:1.9)+(m.ops?10:0);
+  visor.orientar(0,m.vw??0);visor.ir([v[0],v[1],v[2]],r,r*.8,true);
 }
-function mostrarArt(k){ // mantiene visibles todos los músculos
-  if(S.capas<2){S.capas=2}
-}
+function limpiarPose(){visor.pose=null;visor.glob=null;visor.props=[];visor.bulto=0}
 function detenerMov(volver){
-  cancelAnimationFrame(animMov?.raf);animMov=null;visor.pose=null;visor.resalte=new Set();
+  cancelAnimationFrame(animMov?.raf);animMov=null;limpiarPose();visor.resalte=new Set();
   if(volver){visor.lateral=0;visor.subir=visor.subirBase;visor.orientar(0,0);completo(true)}
   pintar();
 }
-function iniciarMov(id,modo="mov"){
+function iniciarMov(id,modo){
   const m=MOV_ID[id];if(!m)return;
   cancelAnimationFrame(animMov?.raf);cerrarTip();cerrarHoja();
+  if(!modo)modo=m.ops&&m.ejops?"ej":"mov";
   const habia=S.sel.length>0;
   if(habia)cambiar(s=>{s.sel=[];s.aislar=false});
   if(S.capas<2)S.capas=2;
-  const ops=modo==="ej"&&m.ejops?m.ejops:m.ops;
+  const ops=modo==="ej"&&m.ejops?m.ejops:m.ops,g=modo==="ej"?m.glob:null;
+  limpiarPose();
+  if(modo==="ej"&&m.props){
+    const p0=ops?poseDe(ops,0):[],G0=globDe(g,p0);
+    visor.props=construirProps(visor,m.props,{cadY:91.8+(G0?G0.T[1]:0)});
+  }
   animMov={id,modo,pausa:false,raf:0,s:0};visor.resalte=idsMusc(m.musc);
   pintar();vistaMov(m,modo);panelMov(m,modo);
-  const t0=performance.now()+(habia?800:0);let ult=0;
+  const t0=performance.now()+(habia?800:0);
   const paso=t=>{
     if(!animMov||animMov.id!==id)return;
-    if(ops&&t>=t0&&!animMov.pausa){animMov.s=ritmo((t-t0)/1000);visor.pose=poseDe(ops,animMov.s);visor.dibujar()}
+    if(ops&&t>=t0&&!animMov.pausa){
+      const s=ritmo((t-t0)/1000),pose=poseDe(ops,s);
+      visor.pose=pose;visor.bulto=.55*s;
+      if(g)visor.glob=globDe(g.fijo0?{...g,fijo0:0}:g,g.fijo0?poseDe(ops,0):pose);
+      visor.dibujar();
+    }
     animMov.raf=requestAnimationFrame(paso)};
   animMov.raf=requestAnimationFrame(paso);
 }
+const chipsMusc=lista=>lista.map(x=>x.c.length?`<button data-m="${x.c[0]}"><i class="pto"></i>${x.n}</button>`:`<span class="chip-prof" title="Músculo profundo: no tiene parte propia visible en este modelo"><i class="pto vacio"></i>${x.n}</span>`).join("");
 function panelMov(m,modo){
   const e=ejDe(m),a=m.art==="cara"?null:ARTIC[m.art];
   const otros=(MOV_POR_ART[m.art]||[]).filter(x=>x!==m.id);
+  const lista=m.lista||m.musc.map(k=>({n:MUSCULOS[k].es,c:[k]}));
   panel("mov",`<span class="etiqueta">${ic("activity",14)} ${artCorta(m.art)}</span><h2 class="h5 mt-2">${m.es}</h2>
-    ${m.ejops?`<div class="seg"><button data-modo="mov" class="${modo==="mov"?"on":""}">Movimiento</button><button data-modo="ej" class="${modo==="ej"?"on":""}">Ejercicio</button></div>`:""}
-    <div class="bloque ejercicio"><h3>${ic("dumbbell",15)} Ejercicio de fortalecimiento</h3><p><b>${e.n}</b></p><p class="small">Dosis: ${e.d}</p><p class="small mt-1">${e.t}</p></div>
-    <div class="bloque"><h3>${ic("muscle",15)} Músculos que lo realizan <span class="amarillo"></span></h3><div class="art">${m.musc.map(k=>`<button data-m="${k}"><i class="pto"></i>${MUSCULOS[k].es}</button>`).join("")}</div>
-      <p class="small mt-2 mb-0">${m.ops?"Están resaltados en amarillo en el cuerpo.":"Este músculo se resalta en amarillo; es un movimiento fino y el cuerpo no cambia de posición."}</p></div>
+    ${m.ops&&m.ejops?`<div class="seg"><button data-modo="ej" class="${modo==="ej"?"on":""}">Ejercicio</button><button data-modo="mov" class="${modo==="mov"?"on":""}">Movimiento aislado</button></div>`:""}
+    <div class="bloque ejercicio"><h3>${ic("dumbbell",15)} Ejercicio de fortalecimiento</h3><p class="mb-1"><b>${e.n}</b></p><p class="small mb-2">Dosis: ${e.d}</p>
+      ${e.p?`<p class="small mb-1"><b>Postura:</b> ${e.p}</p><p class="small mb-1"><b>Ejecución:</b> ${e.x}</p><p class="small mb-0"><b>Evita:</b> ${e.e}</p>`:`<p class="small mb-0">${e.x}</p>`}</div>
+    <div class="bloque"><h3>${ic("muscle",15)} Músculos que lo realizan</h3><div class="art">${chipsMusc(lista)}</div>
+      <p class="small mt-2 mb-0">${m.ops?"Los de la parte visible se resaltan en amarillo en el cuerpo.":"Este músculo se resalta en amarillo; es un movimiento fino y el cuerpo no cambia de posición."}</p></div>
     ${otros.length?`<div class="bloque"><h3>${ic("joint",15)} Otros movimientos</h3><div class="art">${otros.map(x=>`<button data-mov="${x}">${MOV_ID[x].es}</button>`).join("")}</div></div>`:""}
     <div class="d-flex gap-2 mt-3 flex-wrap">${m.ops?`<button class="btn btn-sm btn-outline-light" id="pausaMov">${ic("pause",15)} Pausar</button>`:""}<button class="btn btn-sm btn-outline-light" id="volverMov">${ic("back",15)} ${a?"Volver a "+artCorta(m.art).toLowerCase():"Volver al cuerpo"}</button></div>`);
   $$("#contenido [data-mov]").forEach(b=>b.onclick=()=>iniciarMov(b.dataset.mov));
   $$("#contenido [data-modo]").forEach(b=>b.onclick=()=>iniciarMov(m.id,b.dataset.modo));
   $$("#contenido [data-m]").forEach(b=>b.onclick=()=>{detenerMov(false);const p=visor.partes.find(x=>x.clave===b.dataset.m&&/izq/.test(x.es))||visor.partes.find(x=>x.clave===b.dataset.m);elegir(p.id)});
   const pz=$("#pausaMov");if(pz)pz.onclick=()=>{animMov.pausa=!animMov.pausa;pz.innerHTML=animMov.pausa?`${ic("play",15)} Reanudar`:`${ic("pause",15)} Pausar`};
-  $("#volverMov").onclick=()=>{const k=m.art;if(a){detenerMov(false);abrirMovArt(k)}else{$("#panel").classList.add("d-none");detenerMov(true)}};
+  $("#volverMov").onclick=()=>{const k=m.art;if(a||k==="cervical"){detenerMov(false);abrirMovArt(k)}else{$("#panel").classList.add("d-none");detenerMov(true)}};
 }
 function abrirMovArt(k){
   const a=ARTIC[k],ids=MOV_POR_ART[k]||[],claves=[...new Set(ids.flatMap(i=>MOV_ID[i].musc))];
-  cancelAnimationFrame(animMov?.raf);animMov=null;visor.pose=null;cerrarTip();
+  cancelAnimationFrame(animMov?.raf);animMov=null;limpiarPose();cerrarTip();
   if(S.capas<2)S.capas=2;
   visor.resalte=idsMusc(claves);pintar();
   vistaMov({art:k,vw:0},"mov");
+  const bloque=i=>{const m=MOV_ID[i],lista=m.lista||m.musc.map(c=>({n:MUSCULOS[c].es,c:[c]}));
+    return `<div class="mvblock"><button class="mvbtn" data-mov="${i}">${ic(m.ops?"play":"muscle",14)}<span>${m.es}</span></button><div class="art">${chipsMusc(lista)}</div></div>`};
   panel("movart",`<span class="etiqueta">${ic("joint",14)} Articulación</span><h2 class="h5 mt-2">${a.es}</h2>
     <p class="small mb-0"><b>Tipo:</b> ${a.tipo}</p>
-    <div class="bloque"><h3>${ic("muscle",15)} Músculos que la forman y la mueven</h3><div class="art">${claves.map(c=>`<button data-m="${c}"><i class="pto"></i>${MUSCULOS[c].es}</button>`).join("")}</div>
-      <p class="small mt-2 mb-0">Resaltados en amarillo en el cuerpo.</p></div>
-    <div class="bloque"><h3>${ic("activity",15)} Movimientos</h3><p class="small mb-2">Toca un movimiento para ver la animación, los músculos que trabajan y su ejercicio.</p>
-      <div class="mvlist">${ids.map(i=>`<button data-mov="${i}">${ic(MOV_ID[i].ops?"play":"muscle",14)}<span>${MOV_ID[i].es}</span></button>`).join("")}</div></div>
+    <div class="bloque"><h3>${ic("activity",15)} Movimientos y músculos</h3><p class="small mb-2">Toca un movimiento para ver la animación y el ejercicio de fortalecimiento. Todos los músculos de la articulación están resaltados en amarillo.</p>
+      ${ids.map(bloque).join("")}</div>
     <button class="btn btn-sm btn-outline-light mt-3" id="vc">${ic("joint",15)} Ver sus componentes</button>`);
   $$("#contenido [data-mov]").forEach(b=>b.onclick=()=>iniciarMov(b.dataset.mov));
   $$("#contenido [data-m]").forEach(b=>b.onclick=()=>{detenerMov(false);const p=visor.partes.find(x=>x.clave===b.dataset.m&&/izq/.test(x.es))||visor.partes.find(x=>x.clave===b.dataset.m);elegir(p.id)});

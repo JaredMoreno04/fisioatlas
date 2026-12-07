@@ -1,5 +1,5 @@
 /* ===== HUESO LARGO interactivo (antes estaba en el dashboard) ===== */
-const PUNTOS_HUESO=[[150,55],[150,125],[118,260],[150,22],[178,62],[181,210],[183,330],[150,285],[175,235]];
+const PUNTOS_HUESO=[[150,22],[150,55],[175,235],[118,260],[183,330],[150,125],[150,285]];
 function montarHuesoLargo(el){
   el.innerHTML=`<div class="dos"><div class="escena"><svg viewBox="0 0 300 520" role="img" aria-label="Hueso largo en corte"><image href="img/hueso-largo.svg" width="300" height="520"/>
     ${PUNTOS_HUESO.map(([x,y],i)=>`<g class="punto pin" data-i="${i}" tabindex="0"><circle cx="${x}" cy="${y}" r="12"/><text x="${x}" y="${y+4}">${i+1}</text></g>`).join("")}</svg></div>

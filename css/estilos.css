@@ -257,3 +257,9 @@ body[data-fondo=celeste] #visor{background:radial-gradient(ellipse at 50% 38%,#f
 .mvlist{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
 .mvlist button{display:flex;align-items:center;gap:.45rem;text-align:left;background:rgba(63,211,255,.1);border:1px solid var(--borde);color:var(--texto);border-radius:12px;padding:.45rem .6rem;font-size:.84rem;line-height:1.15}
 .mvlist button:hover{background:var(--grad);color:var(--on)}
+.mvblock{margin-bottom:.7rem;padding-bottom:.6rem;border-bottom:1px solid var(--borde)}
+.mvblock:last-child{border-bottom:0;margin-bottom:0}
+.mvbtn{display:inline-flex;align-items:center;gap:.45rem;background:var(--grad);color:var(--on);border:0;border-radius:99px;padding:.32rem .8rem;font-weight:700;font-size:.88rem;margin-bottom:.4rem}
+.chip-prof{display:inline-flex;align-items:center;font-size:.78rem;border:1px dashed var(--borde);border-radius:99px;padding:.18rem .6rem;color:var(--texto);opacity:.75}
+#panel .art .pto.vacio,.chip-prof .pto.vacio{background:transparent;border:1.5px solid #ffd21f;box-shadow:none;width:9px;height:9px;display:inline-block;border-radius:50%;margin-right:.4rem}
+.comp small b,#panel small b{display:inline!important;font-size:inherit}

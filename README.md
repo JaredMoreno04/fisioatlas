@@ -48,3 +48,8 @@ El modelo 3D es una representación propia con fines educativos.
 - Sistema muscular: círculos en cada articulación; al tocarlos se resaltan (amarillo) los músculos que la forman y se listan sus movimientos.
 - Cada movimiento (hombro, codo, muñeca, columna, cuello, ATM, cadera, rodilla, tobillo) anima el cuerpo, resalta los músculos que trabajan y muestra un ejercicio de fortalecimiento (con animación de otras extremidades cuando aplica, p. ej. empuje de pecho). Cada músculo también tiene botones de movimiento.
 - Nuevo archivo js/movimientos.js.
+
+### Versión 8.1 (animación y ejercicios)
+- Lista de músculos por movimiento reemplazada por la información de clase (cuello, hombro, columna, codo, muñeca, cadera, rodilla, tobillo). Los músculos profundos sin parte propia en el modelo se muestran con círculo hueco (no se resaltan).
+- Motor de animación mejorado: cada articulación mueve solo su región (ya no se deforman manos al mover piernas ni aparecen láminas estiradas), el músculo resaltado se abulta al contraerse y se admiten posturas de cuerpo completo (tumbado, colgado, sentado, inclinado) con accesorios (mancuernas, banco, barra).
+- Cada movimiento tiene un ejercicio típico de gimnasio con postura, ejecución y errores a evitar; botón "Ejercicio / Movimiento aislado".

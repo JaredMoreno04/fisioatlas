@@ -65,15 +65,13 @@ const FUNCIONES = [
 ];
 
 const PARTES_HUESO = [
-  ["Epífisis","Extremos proximal y distal del hueso. Forman las articulaciones."],
-  ["Metáfisis","Zona entre diáfisis y epífisis. En crecimiento contiene la placa epifisaria; en el adulto, la línea epifisaria."],
-  ["Diáfisis","Cuerpo o eje largo del hueso; resiste las cargas."],
-  ["Cartílago articular","Cartílago hialino que cubre la epífisis; reduce la fricción y absorbe impactos."],
-  ["Hueso esponjoso","Trabéculas, sobre todo en las epífisis; aligera el hueso y aloja médula roja."],
-  ["Hueso compacto","Capa densa y resistente, gruesa en la diáfisis."],
-  ["Periostio","Membrana externa de tejido conectivo; nutre, protege, repara y permite la inserción de tendones y ligamentos."],
-  ["Cavidad medular","Espacio dentro de la diáfisis que contiene médula amarilla en el adulto."],
-  ["Endostio","Membrana delgada que reviste la cavidad medular; participa en el remodelado."]
+  ["Cartílago articular","Disminuye fricción.<br>Absorbe cargas."],
+  ["Epífisis","Participa en articulaciones.<br>Distribución de cargas."],
+  ["Endostio","Remodelación.<br>Mantenimiento del tejido."],
+  ["Diáfisis","Resistencia.<br>Contiene cavidad medular.<br>Soporte."],
+  ["Periostio","Protección.<br>Nutrición.<br>Crecimiento en diámetro.<br>Reparación."],
+  ["Metáfisis","En crecimiento.<br>Contiene placa epifisiaria."],
+  ["Cavidad medular","Aloja médula ósea y amarilla."]
 ];
 
 const ARTICULACION = [
