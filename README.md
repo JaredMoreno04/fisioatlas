@@ -41,3 +41,10 @@ El modelo 3D es una representación propia con fines educativos.
 - Manos y pies completos en el cuerpo muscular (dedos, fascia, retináculos de muñeca y tobillo).
 - Nuevos músculos clicables con información, ejercicio, zoom y desprendimiento: eminencia tenar, eminencia hipotenar, interóseos de la mano, abductor del dedo gordo, abductor del dedo pequeño, extensor corto de los dedos e interóseos del pie.
 - Imágenes de las tarjetas de inicio (img/musculos.png, huesos.png, componentes.png) regeneradas con los modelos actuales.
+
+## Versión 8
+- Números de los reparos centrados dentro del círculo (óseo y componentes).
+- Hoja de contracción muscular compacta: sin barra de desplazamiento.
+- Sistema muscular: círculos en cada articulación; al tocarlos se resaltan (amarillo) los músculos que la forman y se listan sus movimientos.
+- Cada movimiento (hombro, codo, muñeca, columna, cuello, ATM, cadera, rodilla, tobillo) anima el cuerpo, resalta los músculos que trabajan y muestra un ejercicio de fortalecimiento (con animación de otras extremidades cuando aplica, p. ej. empuje de pecho). Cada músculo también tiene botones de movimiento.
+- Nuevo archivo js/movimientos.js.

@@ -74,21 +74,22 @@ function montarContraccion(el){
     .sv .cabeza{transition:transform 1s}.sv[data-p="7"] .cabeza{transform:rotate(-14deg);transform-box:fill-box;transform-origin:center}
   </style>
   <div class="escena">${escenaContraccion()}</div>
-  <div class="pasos" role="tablist">${PASOS_CONTRACCION.map((_,i)=>`<button data-i="${i}" aria-label="Paso ${i+1}">${i+1}</button>`).join("")}</div>
-  <div class="paso-info"><span class="etiqueta" id="cnum"></span><h3 id="ctit"></h3><p id="ctxt"></p><div class="barra-paso"><i id="cbar"></i></div></div>
-  <div class="d-flex gap-2 justify-content-center mt-3 flex-wrap"><button class="btn btn-sm btn-outline-light" id="cant">${ic("back",16)} Anterior</button><button class="btn btn-sm btn-acento" id="cauto">${ic("pause",16)} Pausar</button><button class="btn btn-sm btn-outline-light" id="csig">Siguiente ${ic("arrow",16)}</button></div>`;
+  <div class="pasos" role="tablist"><button class="nav" id="cant" aria-label="Anterior">${ic("back",16)}</button>${PASOS_CONTRACCION.map((_,i)=>`<button data-i="${i}" aria-label="Paso ${i+1}">${i+1}</button>`).join("")}<button class="nav" id="csig" aria-label="Siguiente">${ic("arrow",16)}</button><button class="nav" id="cauto" aria-label="Pausar">${ic("pause",16)}</button></div>
+  <div class="paso-info"><span class="etiqueta" id="cnum"></span><h3 id="ctit"></h3><p id="ctxt"></p><div class="barra-paso"><i id="cbar"></i></div></div>`;
+
+  el.classList.add("contr");
   const svg=el.querySelector("svg"),hl=svg.querySelector(".hl");let n=0,tic=null;
   const ir=i=>{
     n=(i+8)%8;svg.dataset.p=n+1;const [t,d,[cx,cy,w,h]]=PASOS_CONTRACCION[n];
     hl.style.transform=`translate(${cx}px,${cy}px) scale(${w},${h})`;
     el.querySelector("#cnum").textContent=`Paso ${n+1} de 8`;el.querySelector("#ctit").textContent=t;el.querySelector("#ctxt").textContent=d;
     el.querySelector("#cbar").style.width=((n+1)/8*100)+"%";
-    el.querySelectorAll(".pasos button").forEach((b,j)=>b.classList.toggle("on",j===n));
+    el.querySelectorAll(".pasos button[data-i]").forEach((b,j)=>b.classList.toggle("on",j===n));
   };
   const reinicia=()=>{clearInterval(tic);if(auto)tic=setInterval(()=>ir(n+1),4200)};let auto=true;
-  el.querySelectorAll(".pasos button").forEach(b=>b.onclick=()=>{ir(+b.dataset.i);reinicia()});
+  el.querySelectorAll(".pasos button[data-i]").forEach(b=>b.onclick=()=>{ir(+b.dataset.i);reinicia()});
   el.querySelector("#cant").onclick=()=>{ir(n-1);reinicia()};el.querySelector("#csig").onclick=()=>{ir(n+1);reinicia()};
-  el.querySelector("#cauto").onclick=e=>{auto=!auto;e.currentTarget.innerHTML=auto?`${ic("pause",16)} Pausar`:`${ic("play",16)} Reproducir`;reinicia()};
+  el.querySelector("#cauto").onclick=e=>{auto=!auto;e.currentTarget.innerHTML=auto?ic("pause",16):ic("play",16);reinicia()};
   ir(0);reinicia();
   return ()=>clearInterval(tic);
 }

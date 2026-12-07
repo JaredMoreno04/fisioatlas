@@ -234,3 +234,26 @@ body[data-fondo=celeste] #visor{background:radial-gradient(ellipse at 50% 38%,#f
 .mn{fill:#b9a8ff;stroke:#8472e0;stroke-width:1.5}
 .td{fill:none;stroke:#ff8f85;stroke-width:9;stroke-linecap:round}
 .marca::before{content:"";position:absolute;inset:-8px;border-radius:50%}
+
+/* contracción: todo visible sin deslizar */
+#hoja .cuerpo.contr{display:flex;flex-direction:column;gap:.55rem;overflow:hidden;padding:.6rem 1rem .8rem}
+.contr .escena{flex:1 1 0;min-height:0;padding:.3rem;display:flex}
+.contr .escena svg{width:100%;height:100%;min-height:0}
+.contr .pasos{margin:0;flex-wrap:nowrap;align-items:center;gap:.3rem;flex:none}
+.contr .pasos button{width:34px;height:34px;flex:none;border-width:1.5px;font-size:.85rem;display:grid;place-items:center;padding:0}
+.contr .pasos button.on{transform:scale(1.08);box-shadow:0 0 0 3px rgba(63,211,255,.25)}
+.contr .pasos .nav{background:rgba(255,255,255,.07);border-color:transparent}
+.contr .paso-info{min-height:0;flex:none;padding:.55rem .9rem}.contr .paso-info h3{font-size:1rem;margin:.1rem 0 .15rem}.contr .paso-info p{font-size:.85rem;line-height:1.35}
+.contr .barra-paso{margin-top:.45rem}
+
+.marca{width:18px;height:18px;margin:-9px 0 0 -9px;font:700 9.5px/18px Inter,sans-serif;text-align:center;display:flex;align-items:center;justify-content:center;letter-spacing:0;text-indent:0}
+.marca.art{width:13px;height:13px;margin:-6.5px 0 0 -6.5px}
+
+/* movimientos */
+#panel .seg{display:flex;gap:.3rem;background:rgba(63,211,255,.08);border:1px solid var(--borde);border-radius:99px;padding:.2rem;margin-top:.6rem}
+#panel .seg button{flex:1;border:0;background:transparent;color:var(--texto);border-radius:99px;padding:.3rem .5rem;font-size:.85rem;font-weight:600}
+#panel .seg button.on{background:var(--grad);color:var(--on)}
+#panel .art .pto{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ffd21f;margin-right:.4rem;box-shadow:0 0 0 2px rgba(255,210,31,.3)}
+.mvlist{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.mvlist button{display:flex;align-items:center;gap:.45rem;text-align:left;background:rgba(63,211,255,.1);border:1px solid var(--borde);color:var(--texto);border-radius:12px;padding:.45rem .6rem;font-size:.84rem;line-height:1.15}
+.mvlist button:hover{background:var(--grad);color:var(--on)}

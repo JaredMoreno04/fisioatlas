@@ -8,8 +8,14 @@ class Visor3D {
       if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
     const pr=gl.createProgram();
     gl.attachShader(pr,sh(gl.VERTEX_SHADER,`attribute vec3 p,n;attribute vec2 e;uniform mat3 rot,obj;uniform vec3 centro,piv,desp;uniform vec2 esc,mover;uniform float dist;
+      uniform vec4 kP[6],kA[6],kR1[6],kR2[6],kR3[6],kW[6];
       varying vec3 vn,vp;varying vec2 ve;
-      void main(){vec3 mundo=obj*(p-piv)+piv+desp;vec3 q=rot*(mundo-centro);vn=rot*(obj*n);vp=p;ve=e;float w=1.-q.z/dist;
+      float rampa(vec4 r,float W,vec3 v){if(W<=0.)return 1.;float t=clamp((dot(v,r.xyz)-r.w)/W+.5,0.,1.);return t*t*(3.-2.*t);}
+      vec3 rotar(vec3 u,vec3 a,float c,float s){return u*c+cross(a,u)*s+a*dot(a,u)*(1.-c);}
+      void main(){vec3 pp=p,nn=n;
+      for(int i=0;i<6;i++){if(kW[i].z>.5){float w=rampa(kR1[i],kA[i].w,p)*rampa(kR2[i],kW[i].x,p)*rampa(kR3[i],kW[i].y,p);float ph=w*kP[i].w,c=cos(ph),sn=sin(ph);
+        pp=kP[i].xyz+rotar(pp-kP[i].xyz,kA[i].xyz,c,sn);nn=rotar(nn,kA[i].xyz,c,sn);}}
+      vec3 mundo=obj*(pp-piv)+piv+desp;vec3 q=rot*(mundo-centro);vn=rot*(obj*nn);vp=p;ve=e;float w=1.-q.z/dist;
       gl_Position=vec4(q.xy*esc+mover*w,-q.z/700.*w,w);}`));
     gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision highp float;varying vec3 vn,vp;varying vec2 ve;uniform vec3 color;uniform float alfa,plano,tipo,lampara,sel;
       float h(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
@@ -46,10 +52,10 @@ class Visor3D {
         gl_FragColor=vec4(c,alfa);}`));
     gl.linkProgram(pr);gl.useProgram(pr);
     this.loc={};["p","n","e"].forEach(a=>this.loc[a]=gl.getAttribLocation(pr,a));
-    ["rot","obj","piv","desp","centro","esc","mover","dist","color","alfa","plano","tipo","lampara","sel"].forEach(u=>this.loc[u]=gl.getUniformLocation(pr,u));
+    ["rot","obj","piv","desp","centro","esc","mover","dist","color","alfa","plano","tipo","lampara","sel","kP","kA","kR1","kR2","kR3","kW"].forEach(u=>this.loc[u]=gl.getUniformLocation(pr,u));
     this.partes=partes.map(p=>this.crear(p));
     this.R=[1,0,0,0,1,0,0,0,1];this.zoom=1;this.centro=[0,86,0];this.radio=92;this.ancho=34;this.mx=0;this.my=0;
-    this.margen=1;this.subir=0;this.subirBase=0;this.lateral=0;this.lampara=true;this.alfaTenue=.2;
+    this.pose=null;this.resalte=new Set();this.margen=1;this.subir=0;this.subirBase=0;this.lateral=0;this.lampara=true;this.alfaTenue=.2;
     this.estado={visibles:new Set(),sel:new Set(),transparente:false,apoyo:new Set()};
     this.alTocar=()=>{};this.alDibujar=()=>{};this.limpiarSuelto();this.modoMover=false;
     this.eventos();new ResizeObserver(()=>this.dibujar()).observe(canvas);
@@ -146,6 +152,10 @@ class Visor3D {
     const L=this.loc,R=this.R,{esc,dist}=this.camara();
     gl.uniformMatrix3fv(L.rot,false,new Float32Array([R[0],R[3],R[6],R[1],R[4],R[7],R[2],R[5],R[8]]));
     gl.uniform3fv(L.centro,this.centro);gl.uniform2fv(L.esc,esc);gl.uniform2f(L.mover,this.mx,this.my);gl.uniform1f(L.dist,dist);
+    {const K={kP:new Float32Array(24),kA:new Float32Array(24),kR1:new Float32Array(24),kR2:new Float32Array(24),kR3:new Float32Array(24),kW:new Float32Array(24)};
+     (this.pose||[]).slice(0,6).forEach((o,i)=>{K.kP.set([...o.P,o.ang],i*4);K.kA.set([...o.A,o.R[0][4]],i*4);
+       [K.kR1,K.kR2,K.kR3].forEach((a,j)=>a.set(o.R[j]?o.R[j].slice(0,4):[0,0,0,0],i*4));K.kW.set([o.R[1]?o.R[1][4]:0,o.R[2]?o.R[2][4]:0,1,0],i*4)});
+     Object.keys(K).forEach(k=>gl.uniform4fv(L[k],K[k]));this._KW=K.kW}
     gl.uniform1f(L.plano,seleccion?1:0);gl.uniform1f(L.lampara,this.lampara?1:0);
     const e=this.estado,natural=e.natural,vis=this.partes.filter(p=>e.visibles.has(p.id));
     const pintar=(p,alfa)=>{
@@ -154,11 +164,12 @@ class Visor3D {
       let col=p.color;const s=e.sel.has(p.id);
       if(seleccion)col=[(p.id&255)/255,(p.id>>8)/255,0];else if(s&&!natural)col=p.tipo==="musculo"?[1,.46,.30]:[.52,.82,1];
       else if(e.apoyo.has(p.id))col=[col[0]*.78,col[1]*.78,col[2]*.78];
+      if(!seleccion&&this.resalte.size&&p.tipo==="musculo")col=this.resalte.has(p.id)?[1,.82,.12]:[col[0]*.62+.10,col[1]*.62+.10,col[2]*.62+.10];
       colocarPieza(p);gl.uniform3fv(L.color,col);gl.uniform1f(L.alfa,alfa);gl.uniform1f(L.tipo,p.tipo==="musculo"?1:p.tipo==="fascia"?2:0);gl.uniform1f(L.sel,s&&!natural?1:0);
       gl.drawElements(gl.TRIANGLES,p.n,gl.UNSIGNED_INT,0);
     };
     const I=[1,0,0,0,1,0,0,0,1],O=this.obj,T=new Float32Array([O[0],O[3],O[6],O[1],O[4],O[7],O[2],O[5],O[8]]);
-    const colocarPieza=p=>{const s=this.suelto.has(p.id);gl.uniformMatrix3fv(L.obj,false,s?T:new Float32Array(I));gl.uniform3fv(L.piv,s?this.piv:[0,0,0]);gl.uniform3fv(L.desp,s?this.desp:[0,0,0])};
+    const colocarPieza=p=>{const s=this.suelto.has(p.id);{const o=(this.pose||[]).slice(0,6);if(o.some(x=>x.no)){const w=new Float32Array(this._KW);o.forEach((x,i)=>{w[i*4+2]=x.no&&x.no.some(n=>n===p.clave||(n[0]==='~'&&p.es.startsWith(n.slice(1))))?0:1});gl.uniform4fv(L.kW,w)}}gl.uniformMatrix3fv(L.obj,false,s?T:new Float32Array(I));gl.uniform3fv(L.piv,s?this.piv:[0,0,0]);gl.uniform3fv(L.desp,s?this.desp:[0,0,0])};
     const tenue=p=>!seleccion&&e.transparente&&!e.sel.has(p.id);
     vis.filter(p=>!tenue(p)&&!(seleccion&&e.apoyo.has(p.id))).forEach(p=>pintar(p,1));
     const t=vis.filter(tenue);
